@@ -1,5 +1,5 @@
-.ladybug{margin:10px;color:#333;font:14px/20px "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:left}
-.ladybug *{box-sizing:border-box}
+div.ladybug{margin:10px;color:#333;font:14px/20px "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:left}
+div.ladybug *{box-sizing:border-box}
 .ladybug .lb-dump{margin-bottom:3px}
 .ladybug .lb-block{margin:0 0 2px;border:1px solid #e5e5e5;border-radius:4px;background:#eee}
 .ladybug .lb-head{padding:6px 12px;background:#ddd;color:#000;font-weight:bold;white-space:pre-wrap;overflow-wrap:anywhere}
