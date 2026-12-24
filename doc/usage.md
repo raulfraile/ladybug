@@ -29,7 +29,7 @@ $dumper->setFormat(null); // Automatic
 
 | Format | |
 |---|---|
-| `html` | Collapsible blocks. Self-contained and without JavaScript |
+| `html` | Collapsible blocks. Self-contained and without JavaScript. Light or dark, as the system |
 | `console` | Text with colours, if the output is a terminal and `NO_COLOR` is not set |
 | `text` | Plain text |
 | `json`, `xml` | All the information, including types, methods and constants |
@@ -50,10 +50,32 @@ parentheses, e.g. `(uninitialized)`.
 | `expanded` | `false` | Whether HTML blocks are open |
 | `silenced` | `false` | Disables all the dumps |
 | `backtrace` | `false` | Shows the calls that led to the dump, without their arguments (`html`, `console` and `text`) |
+| `hide_secrets` | `true` | [Hides passwords, tokens...](#secrets) |
+| `max_string_length` | `10000` | Characters shown of each string. `0` for no limit |
+| `max_items` | `1000` | Items shown of each array or SPL data structure. `0` for no limit |
 
 ```php
 $dumper->setOption('object_max_nesting_level', 5);
 ```
+
+## Secrets
+
+Dumps end up in logs, screenshots and AI tools, so these values are shown as `hidden`:
+
+- Strings, numbers and arrays whose name ends in `password`, `secret`, `token`, `api_key`, `private_key`, `credentials`,
+  `authorization` and similar, in any style: `dbPassword`, `DB_PASSWORD`... It applies to array keys, properties,
+  constants, default values of parameters and variables used by closures
+- Properties promoted from parameters with `#[\SensitiveParameter]`
+- Arguments in the stack traces of exceptions
+- Passwords in URLs, such as `mysql://user:***@localhost/db`
+
+Empty values, `null` and booleans are always shown. To show everything, disable it:
+
+```php
+$dumper->setOption('hide_secrets', false);
+```
+
+It is a safety net, not a guarantee: secrets with other names, or inside a text, are not detected.
 
 ## Location
 
@@ -94,6 +116,9 @@ their respective owners, and their licences are in [LICENSE.md](../src/Renderer/
 
 ## Objects
 
+Those that appear several times in the same dump have a number, such as `object(User) #1`, to tell them from others with
+the same values (`html`, `console` and `text`).
+
 Dumping an object does not modify it. Its code is not run either, with the only exception of `__toString()`:
 property hooks are shown as `virtual` or with their raw value, and lazy objects are not initialized.
 
@@ -124,7 +149,7 @@ accepts any value, or one of these classes of `Ladybug\Node`:
 
 | Class | |
 |---|---|
-| `CollectionNode` | Titled list. Each `Item` has a value, returned by `$analyze()`, and an optional key |
+| `CollectionNode` | Titled list. Each `Item` has a value, returned by `$analyze()`, and an optional key. If the list is not complete, pass the number of items omitted |
 | `CodeNode` | Titled block of text |
 | `ImageNode` | Image in PNG format |
 

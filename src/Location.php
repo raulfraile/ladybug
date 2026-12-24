@@ -22,18 +22,23 @@ final readonly class Location
     public static function detect(array $helpers): ?self
     {
         $location = null;
+        $found = false;
 
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
             $callable = (isset($frame['class']) ? $frame['class'].'::' : '').$frame['function'];
 
-            if (in_array(strtolower($callable), $helpers, true)) {
-                // Functions called by PHP itself, e.g. by array_map(), have no location
-                if (isset($frame['file'], $frame['line'])) {
-                    $location = new self($frame['file'], $frame['line']);
+            if (!in_array(strtolower($callable), $helpers, true)) {
+                if (!$found) {
+                    continue;
                 }
-            } elseif (null !== $location) {
-                break;
+                if (null !== $location) {
+                    break;
+                }
             }
+
+            // Helpers called by PHP itself have no location. In that case, use that of the PHP function, e.g. array_map()
+            $found = true;
+            $location = isset($frame['file'], $frame['line']) ? new self($frame['file'], $frame['line']) : null;
         }
 
         return $location;

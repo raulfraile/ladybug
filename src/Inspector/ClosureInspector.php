@@ -16,6 +16,8 @@ use Ladybug\Signature;
  */
 final class ClosureInspector implements Inspector
 {
+    public function __construct(private readonly bool $hideSecrets = false) {}
+
     #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
@@ -24,7 +26,7 @@ final class ClosureInspector implements Inspector
         }
 
         $function = new \ReflectionFunction($value);
-        $items = [new Item('signature', $analyze(Signature::of($function)))];
+        $items = [new Item('signature', $analyze(Signature::of($function, $this->hideSecrets)))];
 
         if (false !== $function->getFileName()) {
             $items[] = new Item('location', $analyze($function->getFileName().':'.$function->getStartLine()));

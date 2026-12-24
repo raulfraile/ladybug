@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ladybug\Tests;
 
+use Ladybug\Dumper;
 use Ladybug\Renderer\Editor;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -85,5 +86,26 @@ final class LocationTest extends TestCase
         self::assertSame(0, proc_close($process));
 
         return $output;
+    }
+
+    public function testHelpersCalledByPhp(): void
+    {
+        $dumper = new Dumper();
+        $dumper->setFormat('text');
+        $dumper->registerHelper(self::class.'::helper');
+
+        $expected = ["int 1\n\n".__FILE__.':'.(__LINE__ + 1)."\n"];
+        self::assertSame($expected, array_map($dumper->dump(...), [1]));
+
+        $expected = ["int 1\n\n".__FILE__.':'.(__LINE__ + 1)."\n"];
+        self::assertSame($expected, array_map(static fn(int $value): string => self::helper($dumper, $value), [1]));
+
+        $expected = ["int 1\n\n".__FILE__.':'.(__LINE__ + 1)."\n"];
+        self::assertSame($expected, array_map([self::class, 'helper'], [$dumper], [1]));
+    }
+
+    public static function helper(Dumper $dumper, int $value): string
+    {
+        return $dumper->dump($value);
     }
 }

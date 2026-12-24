@@ -1,0 +1,13 @@
+# Not included in the packages installed by Composer
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.php-cs-fixer.dist.php export-ignore
+/CONTRIBUTING.md export-ignore
+/SECURITY.md export-ignore
+/doc export-ignore
+/examples export-ignore
+/phpstan-tests.neon.dist export-ignore
+/phpstan.neon.dist export-ignore
+/phpunit.xml.dist export-ignore
+/tests export-ignore
