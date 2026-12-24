@@ -55,8 +55,9 @@ final class HtmlRenderer implements Renderer
             return '';
         }
 
-        return '<div class="lb-footer"><span class="lb-label lb-private">'
-            .$this->link($location, $this->escape((string) $location)).'</span></div>';
+        $label = '<span class="lb-label lb-private">'.$this->escape((string) $location).'</span>';
+
+        return '<div class="lb-footer">'.$this->link($location, $label).'</div>';
     }
 
     /**
