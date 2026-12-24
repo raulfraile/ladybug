@@ -203,4 +203,99 @@ final class DumperTest extends TestCase
 
         $this->dumper->setOption($option, $value);
     }
+
+    #[DataProvider('limitedDumps')]
+    public function testLimits(string $format, string $expected): void
+    {
+        $this->dumper->setOption('max_string_length', 3);
+        $this->dumper->setOption('max_items', 2);
+        $this->dumper->setFormat($format);
+
+        self::assertSame($expected, $this->dumper->dumpAt(null, ['a' => 'ñandú', 'b' => [1, 2], 'c' => 3]));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function limitedDumps(): iterable
+    {
+        yield 'text' => ['text', <<<'TEXT'
+            array(3)
+              [a]: string(5) "ñan"... 2 more characters
+              [b]: array(2)
+                [0]: int 1
+                [1]: int 2
+              ... 1 more item
+
+            TEXT];
+        yield 'llm' => ['llm', '{a:"ñan"(2 more characters),b:[1,2],(1 more item)}'];
+        yield 'toon' => ['toon', <<<'TOON'
+            items:
+              a: ñan... (2 more characters)
+              b[2]: 1,2
+            omitted: 1
+            TOON];
+    }
+
+    public function testLimitsInOtherFormats(): void
+    {
+        $this->dumper->setOption('max_items', 2);
+        $this->dumper->setOption('max_string_length', 4);
+        $this->dumper->setFormat('html');
+        self::assertStringContainsString('array(1500)', $this->dumper->dump(range(1, 1500)));
+        self::assertStringContainsString('… 1,498 more items', $this->dumper->dump(range(1, 1500)));
+        self::assertStringContainsString('… 1 more character<', $this->dumper->dump('12345'));
+
+        $this->dumper->setFormat('json');
+        self::assertStringContainsString('"omitted": 1498', $this->dumper->dump(range(1, 1500)));
+        self::assertStringNotContainsString('omitted', $this->dumper->dump([1, 2], '1234'));
+        $this->dumper->setFormat('xml');
+        self::assertStringContainsString(' omitted="1498"', $this->dumper->dump(range(1, 1500)));
+    }
+
+    public function testLimitsInObjects(): void
+    {
+        $this->dumper->setOption('max_items', 2);
+        $this->dumper->setOption('max_string_length', 4);
+        $this->dumper->setFormat('llm');
+
+        $heap = new \SplMinHeap();
+        foreach ([3, 1, 2] as $value) {
+            $heap->insert($value);
+        }
+        self::assertSame('SplMinHeap[1,2,(1 more item)]', $this->dumper->dump($heap));
+        self::assertCount(3, $heap);
+        self::assertSame('ArrayObject{a:1,b:2,(1 more item)}', $this->dumper->dump(new \ArrayObject(['a' => 1, 'b' => 2, 'c' => 3])));
+        self::assertSame('SplQueue[]', $this->dumper->dump(new \SplQueue()));
+
+        $this->dumper->setFormat('text');
+        self::assertStringContainsString('String: "Logi... (', $this->dumper->dump(new \LogicException()));
+    }
+
+    public function testDefaultLimits(): void
+    {
+        $this->dumper->setFormat('llm');
+        $string = str_repeat('a', 10_000);
+
+        self::assertSame('"'.$string.'"', $this->dumper->dump($string));
+        self::assertSame('"'.$string.'"(5 more characters)', $this->dumper->dump($string.'aaaaa'));
+        self::assertStringEndsWith(',1000]', $this->dumper->dump(range(1, 1000)));
+        self::assertStringEndsWith(',1000,(9,000 more items)]', $this->dumper->dump(range(1, 10_000)));
+
+        $this->dumper->setOption('max_string_length', 0);
+        $this->dumper->setOption('max_items', 0);
+        self::assertSame('"'.$string.'aaaaa"', $this->dumper->dump($string.'aaaaa'));
+        self::assertStringEndsWith(',10000]', $this->dumper->dump(range(1, 10_000)));
+    }
+
+    /**
+     * The end of the password must not be needed to detect it.
+     */
+    public function testSecretsAreHiddenBeforeCutting(): void
+    {
+        $this->dumper->setFormat('llm');
+        $this->dumper->setOption('max_string_length', 12);
+
+        self::assertSame('"mysql://a:**"(6 more characters)', $this->dumper->dump('mysql://a:password@host'));
+    }
 }

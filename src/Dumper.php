@@ -16,9 +16,11 @@ class Dumper
         'silenced' => false,
         'backtrace' => false,
         'hide_secrets' => true,
+        'max_string_length' => 10_000,
+        'max_items' => 1_000,
     ];
 
-    /** @var array{format: Format|null, array_max_nesting_level: int, object_max_nesting_level: int, expanded: bool, silenced: bool, backtrace: bool, hide_secrets: bool} */
+    /** @var array{format: Format|null, array_max_nesting_level: int, object_max_nesting_level: int, expanded: bool, silenced: bool, backtrace: bool, hide_secrets: bool, max_string_length: int, max_items: int} */
     private array $options = self::DEFAULT_OPTIONS;
 
     /** @var list<string> */
@@ -51,6 +53,8 @@ class Dumper
             $this->options['object_max_nesting_level'],
             $this->inspectors,
             $this->options['hide_secrets'],
+            $this->options['max_string_length'],
+            $this->options['max_items'],
         );
         $nodes = array_map($analyzer->analyze(...), array_values($variables));
 
@@ -122,6 +126,13 @@ class Dumper
             case 'object_max_nesting_level':
                 if (!is_int($value) || $value < 1) {
                     throw $this->invalidValue($name, 'a positive integer');
+                }
+                $this->options[$name] = $value;
+                break;
+            case 'max_string_length':
+            case 'max_items':
+                if (!is_int($value) || $value < 0) {
+                    throw $this->invalidValue($name, 'a positive integer, or 0 for no limit');
                 }
                 $this->options[$name] = $value;
                 break;

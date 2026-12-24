@@ -47,16 +47,20 @@ final class Analyzer
 
     /**
      * @param list<Inspector> $customInspectors They have priority over the built-in ones
+     * @param int             $maxStringLength  0 for no limit
+     * @param int             $maxItems         Per array. 0 for no limit
      */
     public function __construct(
         private readonly int $arrayMaxLevel = 9,
         private readonly int $objectMaxLevel = 3,
         private readonly array $customInspectors = [],
         private readonly bool $hideSecrets = false,
+        private readonly int $maxStringLength = 0,
+        private readonly int $maxItems = 0,
     ) {
         $this->inspectors = [
             ...$customInspectors,
-            new SplInspector(),
+            new SplInspector($maxItems),
             new DateInspector(),
             new ClosureInspector($hideSecrets),
             new DomInspector(),
@@ -123,7 +127,9 @@ final class Analyzer
             default => [strlen($value), 'binary'],
         };
 
-        return new ScalarNode('string', $this->clean($value), $length, $encoding);
+        [$text, $omitted] = $this->cut($this->clean($value));
+
+        return new ScalarNode('string', $text, $length, $encoding, omitted: $omitted);
     }
 
     private function clean(string $text): string
@@ -132,16 +138,44 @@ final class Analyzer
     }
 
     /**
+     * @return array{string, int} Beginning of the text and number of characters omitted
+     */
+    private function cut(string $text): array
+    {
+        $isUtf8 = mb_check_encoding($text, 'UTF-8');
+        $omitted = ($isUtf8 ? mb_strlen($text, 'UTF-8') : strlen($text)) - $this->maxStringLength;
+        if (0 === $this->maxStringLength || $omitted <= 0) {
+            return [$text, 0];
+        }
+
+        return [
+            $isUtf8 ? mb_substr($text, 0, $this->maxStringLength, 'UTF-8') : substr($text, 0, $this->maxStringLength),
+            $omitted,
+        ];
+    }
+
+    /**
+     * For texts without a node of their own, which include a note if they were cut.
+     */
+    private function cleanAndCut(string $text): string
+    {
+        [$text, $omitted] = $this->cut($this->clean($text));
+
+        return $text.($omitted > 0 ? '... ('.Omission::characters($omitted).')' : '');
+    }
+
+    /**
      * @param array<mixed> $value
      */
     private function analyzeArray(array $value, int $level): ArrayNode
     {
         $truncated = [] !== $value && $level >= $this->arrayMaxLevel;
+        $omitted = !$truncated && $this->maxItems > 0 ? max(0, count($value) - $this->maxItems) : 0;
         $items = [];
 
         if (!$truncated) {
             $isStackFrame = isset($value['function'], $value['args']);
-            foreach ($value as $key => $element) {
+            foreach ($omitted > 0 ? array_slice($value, 0, $this->maxItems, true) : $value as $key => $element) {
                 $items[] = new Item(
                     $key,
                     $this->analyzeNamed($key, $element, $level + 1, $isStackFrame && 'args' === $key),
@@ -149,7 +183,7 @@ final class Analyzer
             }
         }
 
-        return new ArrayNode(count($value), $items, array_is_list($value), $truncated);
+        return new ArrayNode(count($value), $items, array_is_list($value), $truncated, $omitted);
     }
 
     /**
@@ -220,7 +254,7 @@ final class Analyzer
             }
 
             if (null !== $node) {
-                return $this->hideSecrets ? $this->cleanNode($node) : $node;
+                return $this->cleanNode($node);
             }
         }
 
@@ -228,13 +262,13 @@ final class Analyzer
     }
 
     /**
-     * Hides the secrets in the result of an inspector.
+     * Hides the secrets in the result of an inspector, and cuts long texts.
      */
     private function cleanNode(Node $node): Node
     {
         return match (true) {
-            $node instanceof CodeNode => new CodeNode($node->title, $this->clean($node->content)),
-            $node instanceof CollectionNode => new CollectionNode($node->title, array_map(
+            $node instanceof CodeNode => new CodeNode($node->title, $this->cleanAndCut($node->content)),
+            $node instanceof CollectionNode && $this->hideSecrets => new CollectionNode($node->title, array_map(
                 static fn(Item $item): Item => match (true) {
                     !Secrets::isName((string) $item->key) => $item,
                     $item->value instanceof ScalarNode && Secrets::isValue($item->value->value),
@@ -242,7 +276,7 @@ final class Analyzer
                     default => $item,
                 },
                 $node->items,
-            )),
+            ), $node->omitted),
             default => $node,
         };
     }
@@ -254,7 +288,7 @@ final class Analyzer
         }
 
         try {
-            return $this->clean($object->__toString());
+            return $this->cleanAndCut($object->__toString());
         } catch (\Throwable $e) {
             return sprintf('(__toString() threw %s)', $e::class);
         }

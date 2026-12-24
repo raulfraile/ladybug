@@ -18,6 +18,7 @@ use Ladybug\Node\ObjectState;
 use Ladybug\Node\Property;
 use Ladybug\Node\ResourceNode;
 use Ladybug\Node\ScalarNode;
+use Ladybug\Omission;
 
 /**
  * One line per variable, without spaces nor information about the class except its name.
@@ -39,11 +40,13 @@ final class LlmRenderer implements Renderer
     private function node(Node $node): string
     {
         return match (true) {
-            $node instanceof ScalarNode => is_string($node->value) ? JsonRenderer::encode($node->value) : $node->text(),
+            $node instanceof ScalarNode => is_string($node->value)
+                ? JsonRenderer::encode($node->value).($node->omitted > 0 ? '('.Omission::characters($node->omitted).')' : '')
+                : $node->text(),
             $node instanceof ArrayNode => match (true) {
                 $node->truncated => sprintf('(array with %d items)', $node->length),
-                $node->list => $this->list($node->items),
-                default => '{'.$this->items($node->items).'}',
+                $node->list => $this->list($node->items, $node->omitted),
+                default => $this->map($node->items, $node->omitted),
             },
             $node instanceof EnumNode => $node->class.'::'.$node->case
                 .(null !== $node->value ? '='.JsonRenderer::encode($node->value) : ''),
@@ -51,8 +54,8 @@ final class LlmRenderer implements Renderer
             $node instanceof ResourceNode => 'resource('.$node->resourceType.')'
                 .(null !== $node->details ? $this->node($node->details) : ''),
             $node instanceof CollectionNode => null === ($node->items[0] ?? null)?->key
-                ? $this->list($node->items)
-                : '{'.$this->items($node->items).'}',
+                ? $this->list($node->items, $node->omitted)
+                : $this->map($node->items, $node->omitted),
             $node instanceof CodeNode => '{'.$node->title.':'.JsonRenderer::encode($node->content).'}',
             $node instanceof ImageNode => sprintf('(%dx%d)', $node->width, $node->height),
             $node instanceof NoteNode => '('.$node->text.')',
@@ -83,20 +86,28 @@ final class LlmRenderer implements Renderer
     /**
      * @param list<Item> $items
      */
-    private function list(array $items): string
+    private function list(array $items, int $omitted): string
     {
-        return '['.implode(',', array_map(fn(Item $item): string => $this->node($item->value), $items)).']';
+        return '['.$this->join(array_map(fn(Item $item): string => $this->node($item->value), $items), $omitted).']';
     }
 
     /**
      * @param list<Item> $items
      */
-    private function items(array $items): string
+    private function map(array $items, int $omitted): string
     {
-        return implode(',', array_map(
+        return '{'.$this->join(array_map(
             fn(Item $item): string => $this->key((string) $item->key).':'.$this->node($item->value),
             $items,
-        ));
+        ), $omitted).'}';
+    }
+
+    /**
+     * @param list<string> $items
+     */
+    private function join(array $items, int $omitted): string
+    {
+        return implode(',', $omitted > 0 ? [...$items, '('.Omission::items($omitted).')'] : $items);
     }
 
     private function key(string $key): string

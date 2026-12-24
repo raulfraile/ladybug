@@ -17,6 +17,7 @@ use Ladybug\Node\ObjectState;
 use Ladybug\Node\ResourceNode;
 use Ladybug\Node\ScalarNode;
 use Ladybug\Node\Visibility;
+use Ladybug\Omission;
 
 /**
  * Plain text. Also defines the layout of the console format, which only adds colours.
@@ -85,7 +86,8 @@ class TextRenderer implements Renderer
         return match ($node->type) {
             'null' => $this->style('null', 'null'),
             'string' => $this->style('type', 'string').'('.$node->length.') '
-                .$this->style('string', '"'.$this->escape($node->text()).'"'),
+                .$this->style('string', '"'.$this->escape($node->text()).'"')
+                .($node->omitted > 0 ? $this->style('note', '... '.Omission::characters($node->omitted)) : ''),
             default => $this->style('type', $node->type).' '.$this->style($node->type, $node->text())
                 .(null !== $node->constant ? ' '.$this->style('note', '('.$node->constant.')') : ''),
         };
@@ -113,7 +115,7 @@ class TextRenderer implements Renderer
             $result .= $this->line($depth).$this->named((string) $item->key, $item->value, $depth);
         }
 
-        return $result;
+        return $result.$this->omittedItems($node->omitted, $depth);
     }
 
     private function collection(CollectionNode $node, int $depth): string
@@ -125,7 +127,12 @@ class TextRenderer implements Renderer
                 : $this->node($item->value, $depth + 1));
         }
 
-        return $result;
+        return $result.$this->omittedItems($node->omitted, $depth);
+    }
+
+    private function omittedItems(int $count, int $depth): string
+    {
+        return $count > 0 ? $this->line($depth).$this->style('note', '... '.Omission::items($count)) : '';
     }
 
     private function object(ObjectNode $node, int $depth): string

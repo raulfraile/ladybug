@@ -21,6 +21,7 @@ use Ladybug\Node\Property;
 use Ladybug\Node\ResourceNode;
 use Ladybug\Node\ScalarNode;
 use Ladybug\Node\Visibility;
+use Ladybug\Omission;
 
 /**
  * Self-contained HTML fragment. Works without JavaScript.
@@ -117,8 +118,8 @@ final readonly class HtmlRenderer implements Renderer
                 null !== $node->details ? $this->node($node->details) : '',
             ),
             $node instanceof CollectionNode => $this->block(
-                $prefix.$this->escape($node->title).$this->count(count($node->items)),
-                $this->items($node->items),
+                $prefix.$this->escape($node->title).$this->count(count($node->items) + $node->omitted),
+                $this->items($node->items, $node->omitted),
                 true,
             ),
             $node instanceof CodeNode => $this->block(
@@ -145,6 +146,7 @@ final readonly class HtmlRenderer implements Renderer
         $type = $node->type.(null !== $node->length ? '('.$node->length.')' : '');
 
         return $this->block($prefix.$type.' '.$this->value($node->type, $node->text())
+            .($node->omitted > 0 ? $this->note('… '.Omission::characters($node->omitted)) : '')
             .(null !== $node->constant ? ' '.$this->note($node->constant) : '')
             .('binary' === $node->encoding ? ' '.$this->note('binary') : ''));
     }
@@ -153,7 +155,7 @@ final readonly class HtmlRenderer implements Renderer
     {
         return $this->block(
             $prefix.'array('.$node->length.')'.($node->truncated ? ' '.$this->note('max nesting level reached') : ''),
-            $this->items($node->items),
+            $this->items($node->items, $node->omitted),
         );
     }
 
@@ -220,12 +222,12 @@ final readonly class HtmlRenderer implements Renderer
     /**
      * @param list<Item> $items
      */
-    private function items(array $items): string
+    private function items(array $items, int $omitted): string
     {
         return implode('', array_map(
             fn(Item $item): string => $this->node($item->value, null !== $item->key ? $this->key((string) $item->key) : ''),
             $items,
-        ));
+        )).($omitted > 0 ? '<div>'.$this->note('… '.Omission::items($omitted)).'</div>' : '');
     }
 
     /**

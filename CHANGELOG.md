@@ -3,6 +3,8 @@
 ## 2.1.0 (unreleased)
 
 - Passwords, tokens, API keys and similar values are hidden. To show them, set the new option `hide_secrets` to `false`
+- Long strings and arrays are cut. The limits are the new options `max_string_length` (10,000 characters) and `max_items`
+  (1,000 per array), where `0` means no limit
 - Fixed: the location was wrong if PHP itself called the helper, e.g. `array_map('ld', $items)`
 
 ## 2.0.1 (2026-12-24)

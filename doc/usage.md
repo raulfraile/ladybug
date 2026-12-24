@@ -51,6 +51,8 @@ parentheses, e.g. `(uninitialized)`.
 | `silenced` | `false` | Disables all the dumps |
 | `backtrace` | `false` | Shows the calls that led to the dump, without their arguments (`html`, `console` and `text`) |
 | `hide_secrets` | `true` | [Hides passwords, tokens...](#secrets) |
+| `max_string_length` | `10000` | Characters shown of each string. `0` for no limit |
+| `max_items` | `1000` | Items shown of each array or SPL data structure. `0` for no limit |
 
 ```php
 $dumper->setOption('object_max_nesting_level', 5);
@@ -144,7 +146,7 @@ accepts any value, or one of these classes of `Ladybug\Node`:
 
 | Class | |
 |---|---|
-| `CollectionNode` | Titled list. Each `Item` has a value, returned by `$analyze()`, and an optional key |
+| `CollectionNode` | Titled list. Each `Item` has a value, returned by `$analyze()`, and an optional key. If the list is not complete, pass the number of items omitted |
 | `CodeNode` | Titled block of text |
 | `ImageNode` | Image in PNG format |
 

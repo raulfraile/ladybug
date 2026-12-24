@@ -30,10 +30,15 @@ final class SplInspector implements Inspector
         \ArrayIterator::class => 'Array',
     ];
 
+    /**
+     * @param int $maxItems 0 for no limit
+     */
+    public function __construct(private readonly int $maxItems = 0) {}
+
     #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
-        if (!$value instanceof \Traversable || !isset(self::TITLES[$value::class])) {
+        if (!$value instanceof \Traversable || !$value instanceof \Countable || !isset(self::TITLES[$value::class])) {
             return null;
         }
 
@@ -41,11 +46,15 @@ final class SplInspector implements Inspector
         $copy = clone $value;
         $hasKeys = ($copy instanceof \ArrayObject || $copy instanceof \ArrayIterator)
             && !array_is_list($copy->getArrayCopy());
+        $total = count($copy);
         $items = [];
         foreach ($copy as $key => $element) {
             $items[] = new Item($hasKeys && (is_int($key) || is_string($key)) ? $key : null, $analyze($element));
+            if (count($items) === $this->maxItems) {
+                break;
+            }
         }
 
-        return new CollectionNode(self::TITLES[$value::class], $items);
+        return new CollectionNode(self::TITLES[$value::class], $items, $total - count($items));
     }
 }
