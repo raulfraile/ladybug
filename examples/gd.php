@@ -1,9 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 require_once __DIR__.'/../vendor/autoload.php';
 
-$img = imagecreatefrompng(__DIR__ . '/images/ladybug.png');
-
-$dumper = new \Ladybug\Dumper();
-
-echo $dumper->dump($img);
+ladybug_dump(imagecreatefrompng(__DIR__.'/images/ladybug.png'));

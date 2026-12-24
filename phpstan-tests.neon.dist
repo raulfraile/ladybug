@@ -1,0 +1,13 @@
+includes:
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - tests
+    excludePaths:
+        analyse:
+            # Unusual code on purpose
+            - tests/Classes/Example.php
+            - tests/Classes/ParentClass.php
+            - tests/Classes/SomeTrait.php

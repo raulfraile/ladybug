@@ -1,1 +1,22 @@
+# Changelog
 
+## 2.0.0 (unreleased)
+
+See the [upgrade guide](UPGRADE-2.0.md).
+
+- Requires PHP 8.4
+- Removed all the dependencies, themes and plugins
+- Integrated the helpers and the inspectors of `ladybug-plugin-extra`
+- Added the `toon` and `llm` formats
+- Added `Dumper::dumpAt()`, to choose the location shown
+- Added `Dumper::addInspector()` and `Dumper::setInspectors()`, to show your own classes as you want
+- JSON and XML do not need additional packages
+- Removed the format `yaml` and the links to the documentation of classes
+- New HTML output based on the "modern" theme, without iframes nor JavaScript
+- Support for enums, property hooks, lazy objects, uninitialized properties and all kinds of types
+- Added inspectors for dates, closures, `ArrayObject`, `SplFixedArray`, `SplObjectStorage`, `SplPriorityQueue` and
+  the new DOM classes
+- Dynamic properties and private properties of parent classes are shown
+- Recursion is detected
+- Fixed: dumping an `SplHeap` removed its elements
+- Fixed: control characters were sent to the terminal

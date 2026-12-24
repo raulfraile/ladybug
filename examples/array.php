@@ -1,24 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 require_once __DIR__.'/../vendor/autoload.php';
 
-$var = array(
-    array(
-        'name' => 'Raul',
-        'age' => 29,
-        'languages' => array(
-            'Spanish',
-            'English'
-        )
-    ),
-    array(
-        'name' => 'John',
-        'age' => 27,
-        'languages' => array(
-            'English'
-        )
-    )
-);
+$users = [
+    ['name' => 'Raul', 'age' => 29, 'languages' => ['Spanish', 'English']],
+    ['name' => 'John', 'age' => 27, 'languages' => ['English']],
+];
 
-$ladybug = new \Ladybug\Dumper();
-echo $ladybug->dump($var);
+ladybug_dump($users);

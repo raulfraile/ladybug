@@ -1,0 +1,21 @@
+div.ladybug{margin:10px;color:#333;font:14px/20px "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:left}
+div.ladybug *{box-sizing:border-box}
+.ladybug .lb-dump{margin-bottom:3px}
+.ladybug .lb-block{margin:0 0 2px;border:1px solid #e5e5e5;border-radius:4px;background:#eee}
+.ladybug .lb-head{padding:6px 12px;background:#ddd;color:#000;font-weight:bold;white-space:pre-wrap;overflow-wrap:anywhere}
+.ladybug summary.lb-head{display:list-item;cursor:pointer}
+.ladybug .lb-body{padding:9px 12px;border-top:1px solid #e5e5e5;overflow-wrap:anywhere}
+.ladybug .lb-label{display:inline-block;padding:0 5px;border-radius:3px;background:#333;color:#fff;font-size:12px;line-height:17px}
+.ladybug .lb-key{background:#3a87ad}
+.ladybug .lb-public{background:#468847}
+.ladybug .lb-protected{background:#c67605}
+.ladybug .lb-private{background:#b94a48}
+.ladybug .lb-right{float:right}
+.ladybug .lb-int,.ladybug .lb-float{color:#800}
+.ladybug .lb-string{color:#060}
+.ladybug .lb-bool,.ladybug .lb-null{color:#008}
+.ladybug .lb-note{color:#666;font-weight:normal;font-style:italic}
+.ladybug .lb-code{margin:0;padding:8px;border:0;background:#fff;color:#333;font:12px/18px Menlo,Consolas,monospace;white-space:pre-wrap}
+.ladybug .lb-image{max-width:100%}
+.ladybug .lb-footer{text-align:right}
+.ladybug .lb-footer a{color:#fff;text-decoration:none}

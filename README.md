@@ -1,54 +1,75 @@
-Ladybug: PHP 5.3+ Extensible Dumper
-=========================================
+# Ladybug
 
-[![Build Status](https://secure.travis-ci.org/raulfraile/ladybug.png)](http://travis-ci.org/raulfraile/ladybug)
-[![Latest Stable Version](https://poser.pugx.org/raulfraile/ladybug/v/stable.png)](https://packagist.org/packages/raulfraile/ladybug)
-[![Total Downloads](https://poser.pugx.org/raulfraile/ladybug/downloads.png)](https://packagist.org/packages/raulfraile/ladybug)
-[![Latest Unstable Version](https://poser.pugx.org/raulfraile/ladybug/v/unstable.png)](https://packagist.org/packages/raulfraile/ladybug)
+Simple PHP variable dumper: a readable replacement for `var_dump()` and `print_r()`.
 
-[![Scrutinizer Quality Score](https://scrutinizer-ci.com/g/raulfraile/ladybug/badges/quality-score.png?s=2e0e9d4908ef0dee9de47d298275f61971af60e2)](https://scrutinizer-ci.com/g/raulfraile/ladybug/)
-[![Code Coverage](https://scrutinizer-ci.com/g/raulfraile/ladybug/badges/coverage.png?s=9de6c73aa0a6a07f7fc02a64d79d16fb60184640)](https://scrutinizer-ci.com/g/raulfraile/ladybug/)
+- HTML, console and plain text output, chosen automatically
+- JSON and XML exports
+- Token-efficient exports (TOON and a compact notation) to paste dumps into AI tools
+- Custom inspectors for your own classes
+- No dependencies, no configuration
 
-Ladybug provides an easy and extensible `var_dump` / `print_r` replacement for PHP 5.3+
-projects. Any PHP variable, object or resource can be dumped to beautiful representation:
+Requires PHP 8.4 or later with the `mbstring` extension. For older PHP versions, use Ladybug 1.x.
 
-``` php
-<?php
-$var = array(
-    array(
-        'name' => 'Raul',
-        'age' => 29
-    ),
-    array(
-        'name' => 'John',
-        'age' => 27
-    )
-);
+![Object dumped as HTML](doc/images/object.png)
 
-ladybug_dump($var)
+## Installation
+
+```bash
+composer require --dev raulfraile/ladybug
 ```
 
-<img style="border:1px solid #ccc; padding:1px" src="https://github.com/raulfraile/ladybug/raw/master/doc/images/array_modern.png" />
+## Usage
 
-## Documentation
+```php
+ld($var1, $var2);  // Dump
+ldd($var);         // Dump and die
+```
 
-1. [Examples](https://github.com/raulfraile/ladybug/blob/master/doc/examples.md).
-2. [Usage](https://github.com/raulfraile/ladybug/blob/master/doc/usage.md).
-3. [Installation](https://github.com/raulfraile/ladybug/blob/master/doc/installation.md).
-4. [Extending](https://github.com/raulfraile/ladybug/blob/master/doc/extending.md).
-5. [Reference](https://github.com/raulfraile/ladybug/blob/master/doc/reference.md).
-6. [Tests](https://github.com/raulfraile/ladybug/blob/master/doc/tests.md).
+Or, without the helpers:
 
-## Support for other libraries/frameworks
+```php
+$dumper = new Ladybug\Dumper();
+$dumper->setFormat('json');
 
-* Symfony 2.x: [LadybugBundle](https://github.com/raulfraile/LadybugBundle).
-* Drupal 7x & 8.x: [Ladybug module](https://drupal.org/project/ld).
+echo $dumper->dump($var);
+```
+
+See the [documentation](doc/usage.md) for all the helpers, formats and options, and the
+[examples](examples). If you come from version 1, read the [upgrade guide](UPGRADE-2.0.md).
+
+## Dumping for AI tools
+
+`toon` contains only the values, in [TOON](https://github.com/toon-format/spec) format. `llm` also keeps class
+names and visibility:
+
+```
+[2]{id,name}:
+  1,Raul
+  2,John
+```
+
+```
+App\User{+id:1,+name:"Raul",#roles:["admin"],-status:App\Status::Active="active"}
+```
+
+Size in bytes of a list of 50 users with 4 fields, as arrays and as objects:
+
+| Output                        | Arrays | Objects |
+|-------------------------------|-------:|--------:|
+| `var_dump()`                  |  8,693 |   9,086 |
+| `print_r()`                   |  7,957 |   8,107 |
+| `json_encode()`, pretty print |  5,991 |   5,991 |
+| `json_encode()`               |  3,490 |   3,490 |
+| Ladybug `llm`                 |  3,090 |   3,340 |
+| Ladybug `toon`                |  1,866 |   1,866 |
+
+Tokens depend on the model, and the savings on the data: TOON is at its best with uniform lists like this one.
 
 ## Credits
 
-* Raul Fraile ([@raulfraile](https://twitter.com/raulfraile))
-* [All contributors](https://github.com/raulfraile/ladybug/contributors)
+- Raul Fraile ([@raulfraile](https://twitter.com/raulfraile))
+- [All contributors](https://github.com/raulfraile/ladybug/contributors)
 
 ## License
 
-Ladybug is released under the MIT License. See the bundled LICENSE file for details.
+Ladybug is released under the MIT License. See the [LICENSE](LICENSE) file for details.
