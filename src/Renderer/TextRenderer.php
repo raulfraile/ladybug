@@ -193,7 +193,7 @@ class TextRenderer implements Renderer
     {
         $text = (string) preg_replace_callback(
             '/[\x00-\x08\x0B-\x1F\x7F]|\xC2[\x80-\x9F]/',
-            static fn (array $matches): string => sprintf('\x%02X', ord(substr($matches[0], -1))),
+            static fn(array $matches): string => sprintf('\x%02X', ord(substr($matches[0], -1))),
             mb_scrub($text, 'UTF-8'),
         );
 

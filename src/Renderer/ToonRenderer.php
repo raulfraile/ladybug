@@ -57,7 +57,7 @@ final class ToonRenderer implements Renderer
             return sprintf('(array with %d items)', $node->length);
         }
 
-        return $node->list ? array_map(fn (Item $item): mixed => $this->value($item->value), $node->items) : $this->items($node->items);
+        return $node->list ? array_map(fn(Item $item): mixed => $this->value($item->value), $node->items) : $this->items($node->items);
     }
 
     private function object(ObjectNode $node): mixed

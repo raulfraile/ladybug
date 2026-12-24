@@ -22,8 +22,7 @@ final readonly class ClassInfo
         public array $traits,
         public bool $final,
         public bool $readonly,
-    ) {
-    }
+    ) {}
 
     /**
      * Non-empty values, by label.
@@ -42,6 +41,6 @@ final readonly class ClassInfo
                 'final' => $this->final,
                 'readonly' => $this->readonly,
             ]))),
-        ], static fn (string $value): bool => '' !== $value);
+        ], static fn(string $value): bool => '' !== $value);
     }
 }

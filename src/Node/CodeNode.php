@@ -9,6 +9,5 @@ final readonly class CodeNode implements Node
     public function __construct(
         public string $title,
         public string $content,
-    ) {
-    }
+    ) {}
 }

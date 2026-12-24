@@ -64,7 +64,7 @@ final class FileInspector implements Inspector
     {
         $result = '';
         foreach (str_split('rwxrwxrwx') as $position => $letter) {
-            $result .= $mode & (0400 >> $position) ? $letter : '-';
+            $result .= $mode & (0o400 >> $position) ? $letter : '-';
         }
 
         return $result;

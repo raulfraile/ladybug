@@ -15,6 +15,5 @@ final readonly class CollectionNode implements Node
     public function __construct(
         public string $title,
         public array $items,
-    ) {
-    }
+    ) {}
 }

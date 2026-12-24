@@ -13,6 +13,5 @@ final readonly class ResourceNode implements Node
         public string $resourceType,
         public int $id,
         public ?Node $details = null,
-    ) {
-    }
+    ) {}
 }

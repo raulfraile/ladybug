@@ -17,12 +17,11 @@ final readonly class ScalarNode implements Node
      */
     public function __construct(
         public string $type,
-        public null|bool|int|float|string $value,
+        public bool|int|float|string|null $value,
         public ?int $length = null,
         public ?string $encoding = null,
         public ?string $constant = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Unquoted representation: null, true, 15, 1.0, NAN, hello...

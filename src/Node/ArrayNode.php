@@ -18,6 +18,5 @@ final readonly class ArrayNode implements Node
         public array $items,
         public bool $list,
         public bool $truncated = false,
-    ) {
-    }
+    ) {}
 }

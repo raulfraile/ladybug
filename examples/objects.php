@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 require_once __DIR__.'/../vendor/autoload.php';
 
 enum Status: string
@@ -19,8 +21,7 @@ final class User
         public readonly string $name,
         protected array $roles = [],
         private Status $status = Status::Active,
-    ) {
-    }
+    ) {}
 
     /**
      * Prevents the user from logging in.

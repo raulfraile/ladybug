@@ -12,8 +12,7 @@ final readonly class Location
     public function __construct(
         public string $file,
         public int $line,
-    ) {
-    }
+    ) {}
 
     /**
      * Finds the outermost of the consecutive helper calls that led to the dump.

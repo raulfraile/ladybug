@@ -8,12 +8,13 @@ maintainers accept and merge your work.
 
 You MUST follow the [PER Coding Style](https://www.php-fig.org/per/coding-style/).
 
-You MUST run the test suite and the static analysis:
+You MUST run the test suite, the static analysis and the code style fixer:
 
 ```bash
 composer install
 composer test
 composer analyse
+composer cs-fix
 ```
 
 You MUST write (or update) unit tests.

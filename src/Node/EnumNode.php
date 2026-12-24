@@ -13,6 +13,5 @@ final readonly class EnumNode implements Node
         public string $class,
         public string $case,
         public int|string|null $value,
-    ) {
-    }
+    ) {}
 }

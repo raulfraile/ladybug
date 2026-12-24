@@ -69,7 +69,7 @@ final class Exporter
         };
     }
 
-    private static function scalar(ScalarNode $node): null|bool|int|float|string
+    private static function scalar(ScalarNode $node): bool|int|float|string|null
     {
         // Not representable as numbers
         return is_float($node->value) && !is_finite($node->value) ? $node->text() : $node->value;
@@ -109,14 +109,14 @@ final class Exporter
             'readonly' => $node->info?->readonly,
             'string' => $node->string,
             'details' => null !== $node->details ? self::export($node->details) : null,
-            'properties' => array_map(static fn (Property $property): array => self::filter([
+            'properties' => array_map(static fn(Property $property): array => self::filter([
                 'name' => $property->name,
                 'visibility' => $property->visibility->value,
                 'static' => $property->static,
                 'owner' => $property->owner !== $node->class ? $property->owner : null,
             ]) + self::export($property->value), $node->properties),
             'constants' => $constants,
-            'methods' => array_map(static fn (Method $method): array => self::filter([
+            'methods' => array_map(static fn(Method $method): array => self::filter([
                 'name' => $method->name,
                 'visibility' => $method->visibility->value,
                 'static' => $method->static,
@@ -133,6 +133,6 @@ final class Exporter
      */
     private static function filter(array $data): array
     {
-        return array_filter($data, static fn (mixed $value): bool => !in_array($value, [null, false, '', []], true));
+        return array_filter($data, static fn(mixed $value): bool => !in_array($value, [null, false, '', []], true));
     }
 }

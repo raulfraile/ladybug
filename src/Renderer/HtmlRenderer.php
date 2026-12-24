@@ -28,9 +28,7 @@ use Ladybug\Node\Visibility;
  */
 final class HtmlRenderer implements Renderer
 {
-    public function __construct(private readonly bool $expanded = false)
-    {
-    }
+    public function __construct(private readonly bool $expanded = false) {}
 
     public function render(array $nodes, ?Location $location = null): string
     {
@@ -124,7 +122,7 @@ final class HtmlRenderer implements Renderer
         if ([] !== $node->properties) {
             $content .= $this->block(
                 'Properties'.$this->visibilityCounts($node->properties),
-                implode('', array_map(fn (Property $property): string => $this->node(
+                implode('', array_map(fn(Property $property): string => $this->node(
                     $property->value,
                     $this->visibility($property->visibility).$this->key($property->name)
                         .($property->static ? $this->note('static').' ' : ''),
@@ -154,7 +152,7 @@ final class HtmlRenderer implements Renderer
         if ([] !== $node->methods) {
             $content .= $this->block(
                 'Methods'.$this->visibilityCounts($node->methods),
-                implode('', array_map(fn (Method $method): string => $this->block(
+                implode('', array_map(fn(Method $method): string => $this->block(
                     $this->visibility($method->visibility).($method->static ? $this->note('static').' ' : '')
                         .$this->escape($method->signature),
                     $this->escape($method->description),
@@ -171,7 +169,7 @@ final class HtmlRenderer implements Renderer
     private function items(array $items): string
     {
         return implode('', array_map(
-            fn (Item $item): string => $this->node($item->value, null !== $item->key ? $this->key((string) $item->key) : ''),
+            fn(Item $item): string => $this->node($item->value, null !== $item->key ? $this->key((string) $item->key) : ''),
             $items,
         ));
     }

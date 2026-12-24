@@ -77,7 +77,7 @@ final class InspectorTest extends TestCase
     public function testClosure(): void
     {
         $used = 5;
-        $details = $this->details(static fn (int $a = 1): int => $a + $used);
+        $details = $this->details(static fn(int $a = 1): int => $a + $used);
 
         self::assertInstanceOf(CollectionNode::class, $details);
         self::assertSame(['function(int $a = 1): int', __FILE__.':'.(__LINE__ - 3), 5], $this->values($details));
@@ -119,7 +119,7 @@ final class InspectorTest extends TestCase
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'ladybug');
         file_put_contents($path, str_repeat('a', 1536));
-        chmod($path, 0640);
+        chmod($path, 0o640);
         $file = fopen($path, 'r');
         self::assertIsResource($file);
         fseek($file, 5);

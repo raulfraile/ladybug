@@ -160,7 +160,7 @@ final class Analyzer
 
         $this->ancestors[$id] = true;
         // Reading deprecated properties or constants must not reach the error handler of the application
-        set_error_handler(static fn (): bool => true);
+        set_error_handler(static fn(): bool => true);
 
         try {
             return new ObjectNode(
@@ -185,7 +185,7 @@ final class Analyzer
      */
     private function inspect(mixed $value, int $level): ?Node
     {
-        $analyze = fn (mixed $nested): Node => $this->analyze($nested, $level + 1);
+        $analyze = fn(mixed $nested): Node => $this->analyze($nested, $level + 1);
 
         foreach ($this->inspectors as $inspector) {
             try {
@@ -310,7 +310,7 @@ final class Analyzer
             }
         }
 
-        usort($properties, static fn (Property $a, Property $b): int => [$b->static, $a->visibility->order(), strtolower($a->name)]
+        usort($properties, static fn(Property $a, Property $b): int => [$b->static, $a->visibility->order(), strtolower($a->name)]
             <=> [$a->static, $b->visibility->order(), strtolower($b->name)]);
 
         return $properties;
@@ -342,7 +342,7 @@ final class Analyzer
      */
     private function methods(\ReflectionClass $class): array
     {
-        $methods = array_map(fn (\ReflectionMethod $method): Method => new Method(
+        $methods = array_map(fn(\ReflectionMethod $method): Method => new Method(
             $method->getName(),
             Signature::of($method),
             Visibility::of($method),
@@ -350,7 +350,7 @@ final class Analyzer
             $this->description($method),
         ), $class->getMethods());
 
-        usort($methods, static fn (Method $a, Method $b): int => [$a->visibility->order(), strtolower($a->name)]
+        usort($methods, static fn(Method $a, Method $b): int => [$a->visibility->order(), strtolower($a->name)]
             <=> [$b->visibility->order(), strtolower($b->name)]);
 
         return $methods;

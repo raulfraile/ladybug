@@ -18,7 +18,9 @@
         "ext-mbstring": "*"
     },
     "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.90",
         "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
         "phpunit/phpunit": "^12.0"
     },
     "suggest": {
@@ -44,7 +46,12 @@
     },
     "scripts": {
         "test": "phpunit",
-        "analyse": "phpstan analyse"
+        "analyse": [
+            "phpstan analyse",
+            "phpstan analyse --configuration=phpstan-tests.neon.dist"
+        ],
+        "cs": "php-cs-fixer check --diff",
+        "cs-fix": "php-cs-fixer fix"
     },
     "extra": {
         "branch-alias": {

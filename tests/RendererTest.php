@@ -75,10 +75,8 @@ final class RendererTest extends TestCase
     {
         $object = new \stdClass();
         $object->{self::HOSTILE} = self::HOSTILE;
-        $string = new class(self::HOSTILE) {
-            public function __construct(private string $text)
-            {
-            }
+        $string = new class (self::HOSTILE) {
+            public function __construct(private string $text) {}
 
             public function __toString(): string
             {
@@ -185,7 +183,7 @@ final class RendererTest extends TestCase
         $values = [
             null, false, 1, 1.5, NAN, INF, 'text', "\xff\x00\x1b", ' - no: "x"', "a\nb", 'ñ', [], [[]], ["\xff" => 1, '' => 2],
             new Example(), new \stdClass(), Suit::Spades, \RoundingMode::HalfEven, new \SplQueue(), new \ArrayObject(['a' => [1]]),
-            new \DateTimeImmutable(), new \DateTimeZone('UTC'), static fn (int $x) => $x, new \Exception('error'),
+            new \DateTimeImmutable(), new \DateTimeZone('UTC'), static fn(int $x) => $x, new \Exception('error'),
             fopen(__FILE__, 'r'), fopen('php://memory', 'r'), new \DOMDocument(), new \ReflectionClass(self::class),
         ];
         if (extension_loaded('gd')) {

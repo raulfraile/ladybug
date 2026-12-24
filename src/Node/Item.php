@@ -12,6 +12,5 @@ final readonly class Item
     public function __construct(
         public int|string|null $key,
         public Node $value,
-    ) {
-    }
+    ) {}
 }

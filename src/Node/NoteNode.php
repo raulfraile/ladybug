@@ -11,7 +11,5 @@ namespace Ladybug\Node;
  */
 final readonly class NoteNode implements Node
 {
-    public function __construct(public string $text)
-    {
-    }
+    public function __construct(public string $text) {}
 }

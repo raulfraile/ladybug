@@ -13,6 +13,5 @@ final readonly class ImageNode implements Node
         public int $width,
         public int $height,
         public string $png,
-    ) {
-    }
+    ) {}
 }

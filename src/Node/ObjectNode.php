@@ -25,8 +25,7 @@ final readonly class ObjectNode implements Node
         public array $methods = [],
         public ?Node $details = null,
         public ?string $string = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Number of public, protected and private members.

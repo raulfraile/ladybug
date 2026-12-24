@@ -18,6 +18,5 @@ final readonly class Method
         public Visibility $visibility,
         public bool $static,
         public string $description = '',
-    ) {
-    }
+    ) {}
 }

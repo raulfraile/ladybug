@@ -18,6 +18,5 @@ final readonly class Property
         public Visibility $visibility,
         public bool $static,
         public string $owner,
-    ) {
-    }
+    ) {}
 }

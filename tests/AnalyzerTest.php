@@ -8,7 +8,6 @@ use Ladybug\Analyzer;
 use Ladybug\Node\ArrayNode;
 use Ladybug\Node\EnumNode;
 use Ladybug\Node\Method;
-use Ladybug\Node\Node;
 use Ladybug\Node\NoteNode;
 use Ladybug\Node\ObjectNode;
 use Ladybug\Node\ObjectState;
@@ -168,8 +167,8 @@ final class AnalyzerTest extends TestCase
     public function testLazyObjectsAreNotInitialized(): void
     {
         $class = new \ReflectionClass(Point::class);
-        $ghost = $class->newLazyGhost(static fn (Point $point) => $point->__construct(1, 2));
-        $proxy = $class->newLazyProxy(static fn (): Point => new Point(1, 2));
+        $ghost = $class->newLazyGhost(static fn(Point $point) => $point->__construct(1, 2));
+        $proxy = $class->newLazyProxy(static fn(): Point => new Point(1, 2));
 
         self::assertSame(ObjectState::Lazy, $this->object($ghost)->state);
         self::assertSame(ObjectState::Lazy, $this->object($proxy)->state);
@@ -212,7 +211,7 @@ final class AnalyzerTest extends TestCase
     {
         $node = $this->object(new Example());
 
-        $method = array_find($node->methods, static fn (Method $method): bool => 'doSomething' === $method->name);
+        $method = array_find($node->methods, static fn(Method $method): bool => 'doSomething' === $method->name);
         self::assertNotNull($method);
         self::assertSame(Visibility::Protected, $method->visibility);
         self::assertTrue($method->static);
@@ -263,7 +262,7 @@ final class AnalyzerTest extends TestCase
 
     public function testErrorHandlerIsRestored(): void
     {
-        $handler = static fn (): bool => true;
+        $handler = static fn(): bool => true;
         set_error_handler($handler);
         new Analyzer()->analyze(new Example());
         $current = set_error_handler(null);
@@ -294,7 +293,7 @@ final class AnalyzerTest extends TestCase
 
     private function property(ObjectNode $node, string $name): Property
     {
-        $property = array_find($node->properties, static fn (Property $property): bool => $name === $property->name);
+        $property = array_find($node->properties, static fn(Property $property): bool => $name === $property->name);
         self::assertNotNull($property);
 
         return $property;

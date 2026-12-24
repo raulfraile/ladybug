@@ -99,13 +99,13 @@ final class Toon
     {
         $header = $key.'['.count($items).']';
 
-        if (array_all($items, static fn (mixed $item): bool => null === $item || is_scalar($item))) {
+        if (array_all($items, static fn(mixed $item): bool => null === $item || is_scalar($item))) {
             return [rtrim($header.': '.implode(',', array_map(self::primitive(...), $items)), ' ')];
         }
 
         $fields = $tabular ? self::fields($items) : null;
         if (null !== $fields) {
-            $rows = array_map(static fn (mixed $item): string => self::row($fields, $item), array_values($items));
+            $rows = array_map(static fn(mixed $item): string => self::row($fields, $item), array_values($items));
 
             return [$header.self::fieldList($fields).':', ...self::indent($rows)];
         }
@@ -167,7 +167,7 @@ final class Toon
      */
     private static function fields(array $rows): ?array
     {
-        $rows = array_map(static fn (mixed $row): array => $row instanceof \stdClass ? (array) $row : [], $rows);
+        $rows = array_map(static fn(mixed $row): array => $row instanceof \stdClass ? (array) $row : [], $rows);
         $first = reset($rows) ?: [];
 
         foreach ($rows as $row) {
@@ -178,9 +178,9 @@ final class Toon
 
         $fields = [];
         foreach (array_keys($first) as $name) {
-            $column = array_map(static fn (array $row): mixed => $row[$name], $rows);
+            $column = array_map(static fn(array $row): mixed => $row[$name], $rows);
 
-            if (array_all($column, static fn (mixed $value): bool => null === $value || is_scalar($value))) {
+            if (array_all($column, static fn(mixed $value): bool => null === $value || is_scalar($value))) {
                 $fields['.'.$name] = null;
                 continue;
             }
@@ -230,7 +230,7 @@ final class Toon
      */
     private static function indent(array $lines): array
     {
-        return array_map(static fn (string $line): string => '  '.$line, $lines);
+        return array_map(static fn(string $line): string => '  '.$line, $lines);
     }
 
     private static function key(string $key): string
@@ -266,7 +266,7 @@ final class Toon
 
         $escaped = preg_replace_callback(
             '/[\\\\"\x00-\x1F]/',
-            static fn (array $matches): string => match ($matches[0]) {
+            static fn(array $matches): string => match ($matches[0]) {
                 '\\' => '\\\\',
                 '"' => '\\"',
                 "\n" => '\\n',

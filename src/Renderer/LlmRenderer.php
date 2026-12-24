@@ -72,7 +72,7 @@ final class LlmRenderer implements Renderer
             return $node->class.(preg_match('/^[\[{(]/', $details) ? $details : '('.$details.')');
         }
 
-        $properties = array_map(fn (Property $property): string => $property->visibility->symbol()
+        $properties = array_map(fn(Property $property): string => $property->visibility->symbol()
             .($property->static ? 'static ' : '')
             .$this->key($property->name).':'.$this->node($property->value), $node->properties);
 
@@ -84,7 +84,7 @@ final class LlmRenderer implements Renderer
      */
     private function list(array $items): string
     {
-        return '['.implode(',', array_map(fn (Item $item): string => $this->node($item->value), $items)).']';
+        return '['.implode(',', array_map(fn(Item $item): string => $this->node($item->value), $items)).']';
     }
 
     /**
@@ -93,7 +93,7 @@ final class LlmRenderer implements Renderer
     private function items(array $items): string
     {
         return implode(',', array_map(
-            fn (Item $item): string => $this->key((string) $item->key).':'.$this->node($item->value),
+            fn(Item $item): string => $this->key((string) $item->key).':'.$this->node($item->value),
             $items,
         ));
     }
