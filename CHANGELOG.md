@@ -1,6 +1,10 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.1 (unreleased)
+
+- The development version of `master` is `2.0.x-dev`
+
+## 2.0.0 (2026-12-24)
 
 See the [upgrade guide](UPGRADE-2.0.md).
 

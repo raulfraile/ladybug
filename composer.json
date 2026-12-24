@@ -55,7 +55,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-2.x": "2.0.x-dev"
+            "dev-master": "2.0.x-dev"
         }
     }
 }
