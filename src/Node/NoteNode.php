@@ -6,6 +6,8 @@ namespace Ladybug\Node;
 
 /**
  * Stands for a value that cannot be shown, e.g. an uninitialized property.
+ *
+ * @internal
  */
 final readonly class NoteNode implements Node
 {

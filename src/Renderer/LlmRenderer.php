@@ -22,7 +22,11 @@ use Ladybug\Node\ScalarNode;
 /**
  * One line per variable, without spaces nor information about the class except its name.
  *
+ * The result of inspectors replaces the properties of the object.
+ *
  *     App\User{+id:15,#roles:["admin"],-status:App\Status::Active="active"}
+ *
+ * @internal
  */
 final class LlmRenderer implements Renderer
 {
@@ -61,12 +65,18 @@ final class LlmRenderer implements Renderer
             return $node->class.'('.$node->state->value.')';
         }
 
-        $details = null !== $node->details ? $this->node($node->details) : '';
+        if (null !== $node->details) {
+            $details = $this->node($node->details);
+
+            // Collections, code and arrays already have delimiters
+            return $node->class.(preg_match('/^[\[{(]/', $details) ? $details : '('.$details.')');
+        }
+
         $properties = array_map(fn (Property $property): string => $property->visibility->symbol()
             .($property->static ? 'static ' : '')
             .$this->key($property->name).':'.$this->node($property->value), $node->properties);
 
-        return $node->class.$details.([] !== $properties || '' === $details ? '{'.implode(',', $properties).'}' : '');
+        return $node->class.'{'.implode(',', $properties).'}';
     }
 
     /**

@@ -20,9 +20,11 @@ use Ladybug\Node\ResourceNode;
 use Ladybug\Node\ScalarNode;
 
 /**
- * Converts nodes to arrays, shared by the JSON, XML and YAML formats.
+ * Converts nodes to arrays, shared by the JSON and XML formats.
  *
  * Empty fields are omitted, except the value of scalars.
+ *
+ * @internal
  */
 final class Exporter
 {
@@ -106,7 +108,6 @@ final class Exporter
             'final' => $node->info?->final,
             'readonly' => $node->info?->readonly,
             'string' => $node->string,
-            'docs' => $node->docs?->url,
             'details' => null !== $node->details ? self::export($node->details) : null,
             'properties' => array_map(static fn (Property $property): array => self::filter([
                 'name' => $property->name,

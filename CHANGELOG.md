@@ -9,7 +9,9 @@ See the [upgrade guide](UPGRADE-2.0.md).
 - Integrated the helpers and the inspectors of `ladybug-plugin-extra`
 - Added the `toon` and `llm` formats
 - Added `Dumper::dumpAt()`, to choose the location shown
-- JSON, XML and YAML do not need additional packages
+- Added `Dumper::addInspector()` and `Dumper::setInspectors()`, to show your own classes as you want
+- JSON and XML do not need additional packages
+- Removed the format `yaml` and the links to the documentation of classes
 - New HTML output based on the "modern" theme, without iframes nor JavaScript
 - Support for enums, property hooks, lazy objects, uninitialized properties and all kinds of types
 - Added inspectors for dates, closures, `ArrayObject`, `SplFixedArray`, `SplObjectStorage`, `SplPriorityQueue` and

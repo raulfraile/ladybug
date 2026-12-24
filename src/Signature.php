@@ -6,6 +6,8 @@ namespace Ladybug;
 
 /**
  * Formats functions as they would be written in PHP.
+ *
+ * @internal
  */
 final class Signature
 {

@@ -6,6 +6,9 @@ namespace Ladybug\Renderer;
 
 use Ladybug\Location;
 
+/**
+ * @internal
+ */
 final class JsonRenderer implements Renderer
 {
     public function render(array $nodes, ?Location $location = null): string

@@ -6,6 +6,9 @@ namespace Ladybug\Renderer;
 
 use Ladybug\Location;
 
+/**
+ * @internal
+ */
 final class XmlRenderer implements Renderer
 {
     /** Names of the elements of each list */

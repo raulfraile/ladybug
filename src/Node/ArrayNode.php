@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Ladybug\Node;
 
+/**
+ * @internal
+ */
 final readonly class ArrayNode implements Node
 {
     /**

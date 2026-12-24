@@ -32,7 +32,7 @@ $dumper->setFormat(null); // Automatic
 | `html` | Collapsible blocks. Self-contained and without JavaScript |
 | `console` | Text with colours, if the output is a terminal and `NO_COLOR` is not set |
 | `text` | Plain text |
-| `json`, `xml`, `yaml` | All the information, including types, methods and constants |
+| `json`, `xml` | All the information, including types, methods and constants |
 | `toon` | Only the values, in [TOON](https://github.com/toon-format/spec) 4.4 |
 | `llm` | One line per variable, with class names and visibility |
 
@@ -83,4 +83,38 @@ Dumping an object does not modify it. Its code is not run either, with the only 
 property hooks are shown as `virtual` or with their raw value, and lazy objects are not initialized.
 
 There is additional information for dates, closures, SPL data structures, DOM documents, GD images and open files.
-Classes of PHP, Symfony, Doctrine, Twig and Guzzle have a link to their documentation or source code.
+
+## Custom inspectors
+
+An inspector chooses what is relevant in an object or resource. For example, to show the amount of `Money` objects:
+
+```php
+use Ladybug\Inspector\Inspector;
+use Ladybug\Node\Node;
+
+final class MoneyInspector implements Inspector
+{
+    public function inspect(mixed $value, \Closure $analyze): ?Node
+    {
+        return $value instanceof Money ? $analyze($value->format()) : null;
+    }
+}
+
+$dumper->addInspector(new MoneyInspector());
+getLadybug()->addInspector(new MoneyInspector()); // For the helpers
+```
+
+Return `null` for the values that the inspector does not support. Otherwise, return the result of `$analyze()`, which
+accepts any value, or one of these classes of `Ladybug\Node`:
+
+| Class | |
+|---|---|
+| `CollectionNode` | Titled list. Each `Item` has a value, returned by `$analyze()`, and an optional key |
+| `CodeNode` | Titled block of text |
+| `ImageNode` | Image in PNG format |
+
+The result is shown together with the properties, except in `toon` and `llm`, where it replaces them. Custom inspectors
+have priority over the built-in ones, and are not used for enums nor for objects whose contents are omitted.
+
+These classes, `Dumper`, `Format`, `Location` and the helpers are the public API. The rest are internal and can change
+in any version.

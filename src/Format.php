@@ -12,7 +12,6 @@ use Ladybug\Renderer\Renderer;
 use Ladybug\Renderer\TextRenderer;
 use Ladybug\Renderer\ToonRenderer;
 use Ladybug\Renderer\XmlRenderer;
-use Ladybug\Renderer\YamlRenderer;
 
 enum Format: string
 {
@@ -21,7 +20,6 @@ enum Format: string
     case Text = 'text';
     case Json = 'json';
     case Xml = 'xml';
-    case Yaml = 'yaml';
     /** Plain values, in Token-Oriented Object Notation */
     case Toon = 'toon';
     /** Compact notation that keeps class names and visibility */
@@ -43,6 +41,9 @@ enum Format: string
         };
     }
 
+    /**
+     * @internal
+     */
     public function renderer(bool $expanded = false): Renderer
     {
         return match ($this) {
@@ -51,7 +52,6 @@ enum Format: string
             self::Text => new TextRenderer(),
             self::Json => new JsonRenderer(),
             self::Xml => new XmlRenderer(),
-            self::Yaml => new YamlRenderer(),
             self::Toon => new ToonRenderer(),
             self::Llm => new LlmRenderer(),
         };

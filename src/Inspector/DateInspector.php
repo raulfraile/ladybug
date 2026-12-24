@@ -10,6 +10,8 @@ use Ladybug\Node\Node;
 
 /**
  * Date and time zone, which PHP does not expose as properties.
+ *
+ * @internal
  */
 final class DateInspector implements Inspector
 {

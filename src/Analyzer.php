@@ -28,24 +28,30 @@ use Ladybug\Node\Visibility;
 /**
  * Converts any PHP value into a tree of nodes.
  *
- * Apart from __toString(), it never runs code of the dumped objects: property hooks, magic
+ * Apart from __toString() and custom inspectors, it never runs code of the dumped objects: property hooks, magic
  * methods and lazy initializers are not called.
+ *
+ * @internal
  */
 final class Analyzer
 {
     private const array MATH_CONSTANTS = ['pi' => M_PI, 'e' => M_E, 'euler_mascheroni' => M_EULER];
 
     /** @var list<Inspector> */
-    private readonly array $inspectors;
+    private readonly array $builtInInspectors;
 
     /** @var array<int, true> Ids of the objects being analysed */
     private array $ancestors = [];
 
+    /**
+     * @param list<Inspector> $inspectors Custom inspectors, which have priority over the built-in ones
+     */
     public function __construct(
         private readonly int $arrayMaxLevel = 9,
         private readonly int $objectMaxLevel = 3,
+        private readonly array $inspectors = [],
     ) {
-        $this->inspectors = [
+        $this->builtInInspectors = [
             new SplInspector(),
             new DateInspector(),
             new ClosureInspector(),
@@ -167,7 +173,6 @@ final class Analyzer
                 $this->methods($class),
                 $this->inspect($object, $level),
                 $this->string($object),
-                ClassDocs::find($class),
             );
         } finally {
             restore_error_handler();
@@ -180,9 +185,24 @@ final class Analyzer
      */
     private function inspect(mixed $value, int $level): ?Node
     {
+        $analyze = fn (mixed $nested): Node => $this->analyze($nested, $level + 1);
+
         foreach ($this->inspectors as $inspector) {
             try {
-                $node = $inspector->inspect($value, fn (mixed $nested): Node => $this->analyze($nested, $level + 1));
+                $node = $inspector->inspect($value, $analyze);
+            } catch (\Throwable $e) {
+                // An error in an inspector must be visible, but not break the dump
+                return new NoteNode(sprintf('inspector failed with %s: %s', $e::class, $e->getMessage()));
+            }
+
+            if (null !== $node) {
+                return $node;
+            }
+        }
+
+        foreach ($this->builtInInspectors as $inspector) {
+            try {
+                $node = $inspector->inspect($value, $analyze);
             } catch (\Throwable) {
                 // e.g. date objects whose constructor was not called
                 continue;

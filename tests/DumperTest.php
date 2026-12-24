@@ -6,8 +6,11 @@ namespace Ladybug\Tests;
 
 use Ladybug\Dumper;
 use Ladybug\Format;
+use Ladybug\Inspector\Inspector;
 use Ladybug\Location;
+use Ladybug\Node\Node;
 use Ladybug\Tests\Classes\Point;
+use Ladybug\Tests\Classes\PointInspector;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -66,6 +69,50 @@ final class DumperTest extends TestCase
         self::assertSame(Format::Text, getLadybug()->getFormat());
 
         ladybug_set_format(null);
+    }
+
+    public function testCustomInspectors(): void
+    {
+        $this->dumper->addInspector(new PointInspector());
+
+        self::assertStringContainsString("  string(4) \"1, 2\"\n  >> Properties\n", $this->dumper->dump(new Point(1, 2)));
+
+        $this->dumper->setFormat('llm');
+        self::assertSame(Point::class.'("1, 2")', $this->dumper->dump(new Point(1, 2)));
+        // Built-in inspectors still work
+        self::assertSame('ArrayObject['.Point::class.'("1, 2")]', $this->dumper->dump(new \ArrayObject([new Point(1, 2)])));
+
+        $this->dumper->setFormat('toon');
+        self::assertSame('[2]: "1, 2","3, 4"', $this->dumper->dump([new Point(1, 2), new Point(3, 4)]));
+
+        $this->dumper->setInspectors();
+        self::assertSame("x: 1\ny: 2", $this->dumper->dump(new Point(1, 2)));
+    }
+
+    public function testCustomInspectorsHavePriority(): void
+    {
+        $this->dumper->setFormat('toon');
+        $this->dumper->addInspector(new class implements Inspector {
+            public function inspect(mixed $value, \Closure $analyze): ?Node
+            {
+                return $value instanceof \DateTimeInterface ? $analyze($value->format('Y')) : null;
+            }
+        });
+
+        self::assertSame('"2026"', $this->dumper->dump(new \DateTimeImmutable('2026-12-24')));
+    }
+
+    public function testErrorsOfCustomInspectors(): void
+    {
+        $this->dumper->setFormat('llm');
+        $this->dumper->addInspector(new class implements Inspector {
+            public function inspect(mixed $value, \Closure $analyze): ?Node
+            {
+                throw new \RuntimeException('Oops');
+            }
+        });
+
+        self::assertSame('stdClass(inspector failed with RuntimeException: Oops)', $this->dumper->dump(new \stdClass()));
     }
 
     public function testFormat(): void

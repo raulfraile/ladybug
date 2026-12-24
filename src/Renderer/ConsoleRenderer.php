@@ -6,6 +6,8 @@ namespace Ladybug\Renderer;
 
 /**
  * Text with ANSI colours.
+ *
+ * @internal
  */
 final class ConsoleRenderer extends TextRenderer
 {

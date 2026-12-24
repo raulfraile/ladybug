@@ -10,6 +10,8 @@ use Ladybug\Node\Node;
 
 /**
  * Path, size, permissions and dates of open files.
+ *
+ * @internal
  */
 final class FileInspector implements Inspector
 {

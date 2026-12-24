@@ -11,6 +11,8 @@ use Ladybug\Signature;
 
 /**
  * Signature, location and captured variables of closures.
+ *
+ * @internal
  */
 final class ClosureInspector implements Inspector
 {

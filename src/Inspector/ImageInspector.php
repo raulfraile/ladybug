@@ -9,6 +9,8 @@ use Ladybug\Node\Node;
 
 /**
  * Size and preview of GD images.
+ *
+ * @internal
  */
 final class ImageInspector implements Inspector
 {

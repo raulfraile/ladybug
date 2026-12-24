@@ -20,6 +20,8 @@ use Ladybug\Node\Visibility;
 
 /**
  * Plain text. Also defines the layout of the console format, which only adds colours.
+ *
+ * @internal
  */
 class TextRenderer implements Renderer
 {

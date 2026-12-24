@@ -7,6 +7,9 @@ namespace Ladybug\Renderer;
 use Ladybug\Location;
 use Ladybug\Node\Node;
 
+/**
+ * @internal
+ */
 interface Renderer
 {
     /**

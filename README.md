@@ -3,8 +3,9 @@
 Simple PHP variable dumper: a readable replacement for `var_dump()` and `print_r()`.
 
 - HTML, console and plain text output, chosen automatically
-- JSON, XML and YAML exports
+- JSON and XML exports
 - Token-efficient exports (TOON and a compact notation) to paste dumps into AI tools
+- Custom inspectors for your own classes
 - No dependencies, no configuration
 
 Requires PHP 8.4 or later with the `mbstring` extension. For older PHP versions, use Ladybug 1.x.

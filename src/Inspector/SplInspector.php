@@ -12,6 +12,8 @@ use Ladybug\Node\Node;
  * Elements of SPL data structures.
  *
  * Only exact classes are supported, as iterating over a subclass could run its code.
+ *
+ * @internal
  */
 final class SplInspector implements Inspector
 {

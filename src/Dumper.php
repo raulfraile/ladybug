@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ladybug;
 
+use Ladybug\Inspector\Inspector;
+
 class Dumper
 {
     private const array DEFAULT_OPTIONS = [
@@ -19,6 +21,9 @@ class Dumper
 
     /** @var list<string> */
     private array $helpers = ['ladybug\dumper::dump'];
+
+    /** @var list<Inspector> */
+    private array $inspectors = [];
 
     /**
      * Returns the representation of one or more variables.
@@ -42,6 +47,7 @@ class Dumper
         $analyzer = new Analyzer(
             $this->options['array_max_nesting_level'],
             $this->options['object_max_nesting_level'],
+            $this->inspectors,
         );
         $nodes = array_map($analyzer->analyze(...), array_values($variables));
 
@@ -59,6 +65,24 @@ class Dumper
     public function registerHelper(string $name): void
     {
         $this->helpers[] = strtolower(ltrim($name, '\\'));
+    }
+
+    /**
+     * Adds an inspector, which will have priority over the built-in ones.
+     *
+     * If several support the same value, the first one is used.
+     */
+    public function addInspector(Inspector $inspector): void
+    {
+        $this->inspectors[] = $inspector;
+    }
+
+    /**
+     * Replaces all the inspectors that were added. The built-in ones are not affected.
+     */
+    public function setInspectors(Inspector ...$inspectors): void
+    {
+        $this->inspectors = array_values($inspectors);
     }
 
     /**

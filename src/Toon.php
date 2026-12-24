@@ -12,6 +12,8 @@ namespace Ladybug;
  * toon-spec: 4.4
  *
  * @see https://github.com/toon-format/spec/blob/main/SPEC.md
+ *
+ * @internal
  */
 final class Toon
 {

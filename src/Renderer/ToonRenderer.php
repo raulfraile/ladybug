@@ -23,6 +23,8 @@ use Ladybug\Toon;
  * Plain values, without types: objects become maps with their properties.
  *
  * Values that cannot be represented are replaced by a text between parentheses.
+ *
+ * @internal
  */
 final class ToonRenderer implements Renderer
 {
@@ -64,7 +66,7 @@ final class ToonRenderer implements Renderer
             return sprintf('(%s: %s)', $node->class, $node->state->value);
         }
 
-        // Inspectors already return the relevant data of built-in classes
+        // Inspectors already return the relevant data
         if (null !== $node->details) {
             return $this->value($node->details);
         }

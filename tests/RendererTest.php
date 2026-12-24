@@ -14,7 +14,6 @@ use Ladybug\Tests\Classes\Point;
 use Ladybug\Tests\Classes\Suit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Yaml\Yaml;
 
 final class RendererTest extends TestCase
 {
@@ -104,12 +103,6 @@ final class RendererTest extends TestCase
         self::assertStringContainsString('file.php:12', $html);
     }
 
-    public function testHtmlIcons(): void
-    {
-        self::assertStringContainsString('lb-icon-php{', $this->render(Format::Html, [new \ArrayObject()]));
-        self::assertStringNotContainsString('lb-icon-', $this->render(Format::Html, [new Point()]));
-    }
-
     public function testExpandedHtml(): void
     {
         $nodes = [new Analyzer()->analyze([1])];
@@ -125,16 +118,6 @@ final class RendererTest extends TestCase
             ['type' => 'null', 'value' => null],
             ['type' => 'float', 'value' => 'nan'],
         ], json_decode($this->render(Format::Json, [['a' => 1.0], null, NAN]), true));
-    }
-
-    public function testYamlIsEquivalentToJson(): void
-    {
-        $nodes = array_map(new Analyzer()->analyze(...), $this->values());
-
-        self::assertEquals(
-            json_decode(Format::Json->renderer()->render($nodes), true, flags: JSON_THROW_ON_ERROR),
-            Yaml::parse(Format::Yaml->renderer()->render($nodes)),
-        );
     }
 
     public function testXml(): void
@@ -189,7 +172,7 @@ final class RendererTest extends TestCase
 
     public function testNoValues(): void
     {
-        foreach (['console' => '', 'text' => '', 'json' => '[]', 'yaml' => "[]\n", 'toon' => '[]', 'llm' => ''] as $format => $expected) {
+        foreach (['console' => '', 'text' => '', 'json' => '[]', 'toon' => '[]', 'llm' => ''] as $format => $expected) {
             self::assertSame($expected, $this->render(Format::from($format), []));
         }
     }

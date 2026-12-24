@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Ladybug\Node;
 
-use Ladybug\ClassDocs;
-
+/**
+ * @internal
+ */
 final readonly class ObjectNode implements Node
 {
     /**
@@ -24,7 +25,6 @@ final readonly class ObjectNode implements Node
         public array $methods = [],
         public ?Node $details = null,
         public ?string $string = null,
-        public ?ClassDocs $docs = null,
     ) {
     }
 

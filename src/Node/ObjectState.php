@@ -6,6 +6,8 @@ namespace Ladybug\Node;
 
 /**
  * Whether the contents of an object are included and, if not, the reason.
+ *
+ * @internal
  */
 enum ObjectState: string
 {

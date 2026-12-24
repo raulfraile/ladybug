@@ -9,6 +9,8 @@ use Ladybug\Node\Node;
 
 /**
  * Source code of DOM documents.
+ *
+ * @internal
  */
 final class DomInspector implements Inspector
 {

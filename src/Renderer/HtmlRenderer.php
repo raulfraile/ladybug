@@ -23,44 +23,23 @@ use Ladybug\Node\Visibility;
 
 /**
  * Self-contained HTML fragment. Works without JavaScript.
+ *
+ * @internal
  */
 final class HtmlRenderer implements Renderer
 {
-    /** @var array<string, true> Icons used by the current dump */
-    private array $icons = [];
-
     public function __construct(private readonly bool $expanded = false)
     {
     }
 
     public function render(array $nodes, ?Location $location = null): string
     {
-        $this->icons = [];
-
         $content = '';
         foreach ($nodes as $node) {
             $content .= '<div class="lb-dump">'.$this->node($node).'</div>';
         }
 
-        return '<div class="ladybug"><style>'.$this->css().'</style>'.$content.$this->footer($location)."</div>\n";
-    }
-
-    private function css(): string
-    {
-        $css = (string) file_get_contents(__DIR__.'/ladybug.css');
-
-        foreach (array_keys($this->icons) as $icon) {
-            $file = __DIR__.'/icons/'.$icon.'.png';
-            if (is_file($file)) {
-                $css .= sprintf(
-                    '.ladybug .lb-icon-%s{background-image:url(data:image/png;base64,%s)}',
-                    $icon,
-                    base64_encode((string) file_get_contents($file)),
-                );
-            }
-        }
-
-        return $css;
+        return '<div class="ladybug"><style>'.file_get_contents(__DIR__.'/ladybug.css').'</style>'.$content.$this->footer($location)."</div>\n";
     }
 
     private function footer(?Location $location): string
@@ -181,13 +160,6 @@ final class HtmlRenderer implements Renderer
                     $this->escape($method->description),
                 ), $node->methods)),
             );
-        }
-
-        if (null !== $node->docs) {
-            $this->icons[$node->docs->icon] = true;
-            $summary .= '<span class="lb-icon lb-icon-'.$node->docs->icon.'"></span>';
-            $content = '<div class="lb-docs"><a href="'.$this->escape($node->docs->url)
-                .'" target="_blank" rel="noopener noreferrer">docs</a></div>'.$content;
         }
 
         return $this->block($summary, $content);

@@ -114,7 +114,6 @@ final class AnalyzerTest extends TestCase
         self::assertSame([SomeTrait::class], $node->info->traits);
         self::assertTrue($node->info->final);
         self::assertSame(['ANSWER'], array_keys($node->constants));
-        self::assertNull($node->docs);
     }
 
     public function testProperties(): void

@@ -10,11 +10,12 @@ These packages are now part of Ladybug or are not needed, and can't be installed
 ## Removed
 
 - **Themes**: `ladybug_set_theme()`, `Dumper::setTheme()`, `Dumper::getTheme()` and the option `theme`.
-- **Plugins**: custom inspectors, metadata and types can't be registered.
+- **Plugins**: custom metadata and types can't be registered. Custom inspectors can, but the interface is different. See
+  the [documentation](doc/usage.md#custom-inspectors).
 - `Dumper::setCallLineFileCallback()` and the option `extra_helpers`. Use `Dumper::registerHelper()` or
   `Dumper::dumpAt()`.
-- The format `php`, and the inspectors of the removed `mysql` extension.
-- Links and icons of Aura, Silex, Stack, Yolo and Zend Framework.
+- The formats `php` and `yaml`, and the inspectors of the removed `mysql` extension.
+- Links to the documentation of classes, and their icons.
 
 ## Changed
 
@@ -22,5 +23,5 @@ These packages are now part of Ladybug or are not needed, and can't be installed
 - Classes such as `Ladybug\Format\JsonFormat` are replaced by the enum `Ladybug\Format`. Names such as `'json'` still
   work. `Dumper::getFormat()` returns the enum.
 - `Dumper::getOption()` does not accept a default value, and unknown options or invalid values throw an exception.
-- The structure of JSON, XML and YAML is different: identifiers are not included and names have changed.
+- The structure of JSON and XML is different: identifiers are not included and names have changed.
 - The separator in `Dumper::registerHelper()` is `::` instead of `:`.
