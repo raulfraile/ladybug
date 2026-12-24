@@ -17,7 +17,6 @@ final readonly class ObjectNode implements Node
      */
     public function __construct(
         public string $class,
-        public int $id,
         public ObjectState $state,
         public ?ClassInfo $info = null,
         public array $properties = [],
@@ -26,21 +25,4 @@ final readonly class ObjectNode implements Node
         public ?Node $details = null,
         public ?string $string = null,
     ) {}
-
-    /**
-     * Number of public, protected and private members.
-     *
-     * @param list<Property>|list<Method> $members
-     *
-     * @return array{int, int, int}
-     */
-    public static function countByVisibility(array $members): array
-    {
-        $counts = [0, 0, 0];
-        foreach ($members as $member) {
-            ++$counts[$member->visibility->order()];
-        }
-
-        return $counts;
-    }
 }

@@ -138,7 +138,7 @@ final class Analyzer
         $isOpen = is_resource($value);
         $details = $isOpen ? $this->inspect($value, $level) : null;
 
-        return new ResourceNode($isOpen ? get_resource_type($value) : 'closed', get_resource_id($value), $details);
+        return new ResourceNode($isOpen ? get_resource_type($value) : 'closed', $details);
     }
 
     private function analyzeObject(object $object, int $level): ObjectNode
@@ -156,7 +156,7 @@ final class Analyzer
         };
 
         if (ObjectState::Expanded !== $state) {
-            return new ObjectNode($name, $id, $state);
+            return new ObjectNode($name, $state);
         }
 
         $this->ancestors[$id] = true;
@@ -166,7 +166,6 @@ final class Analyzer
         try {
             return new ObjectNode(
                 $name,
-                $id,
                 $state,
                 $this->classInfo($class),
                 $this->properties($object, $class, $level),
