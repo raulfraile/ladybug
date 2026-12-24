@@ -15,9 +15,10 @@ class Dumper
         'expanded' => false,
         'silenced' => false,
         'backtrace' => false,
+        'hide_secrets' => true,
     ];
 
-    /** @var array{format: Format|null, array_max_nesting_level: int, object_max_nesting_level: int, expanded: bool, silenced: bool, backtrace: bool} */
+    /** @var array{format: Format|null, array_max_nesting_level: int, object_max_nesting_level: int, expanded: bool, silenced: bool, backtrace: bool, hide_secrets: bool} */
     private array $options = self::DEFAULT_OPTIONS;
 
     /** @var list<string> */
@@ -49,6 +50,7 @@ class Dumper
             $this->options['array_max_nesting_level'],
             $this->options['object_max_nesting_level'],
             $this->inspectors,
+            $this->options['hide_secrets'],
         );
         $nodes = array_map($analyzer->analyze(...), array_values($variables));
 
@@ -126,6 +128,7 @@ class Dumper
             case 'expanded':
             case 'silenced':
             case 'backtrace':
+            case 'hide_secrets':
                 if (!is_bool($value)) {
                     throw $this->invalidValue($name, 'a boolean');
                 }

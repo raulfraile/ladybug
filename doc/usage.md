@@ -50,10 +50,30 @@ parentheses, e.g. `(uninitialized)`.
 | `expanded` | `false` | Whether HTML blocks are open |
 | `silenced` | `false` | Disables all the dumps |
 | `backtrace` | `false` | Shows the calls that led to the dump, without their arguments (`html`, `console` and `text`) |
+| `hide_secrets` | `true` | [Hides passwords, tokens...](#secrets) |
 
 ```php
 $dumper->setOption('object_max_nesting_level', 5);
 ```
+
+## Secrets
+
+Dumps end up in logs, screenshots and AI tools, so these values are shown as `hidden`:
+
+- Strings, numbers and arrays whose name ends in `password`, `secret`, `token`, `api_key`, `private_key`, `credentials`,
+  `authorization` and similar, in any style: `dbPassword`, `DB_PASSWORD`... It applies to array keys, properties,
+  constants, default values of parameters and variables used by closures
+- Properties promoted from parameters with `#[\SensitiveParameter]`
+- Arguments in the stack traces of exceptions
+- Passwords in URLs, such as `mysql://user:***@localhost/db`
+
+Empty values, `null` and booleans are always shown. To show everything, disable it:
+
+```php
+$dumper->setOption('hide_secrets', false);
+```
+
+It is a safety net, not a guarantee: secrets with other names, or inside a text, are not detected.
 
 ## Location
 

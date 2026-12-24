@@ -13,6 +13,8 @@ use Ladybug\Inspector\Inspector;
 use Ladybug\Inspector\SplInspector;
 use Ladybug\Node\ArrayNode;
 use Ladybug\Node\ClassInfo;
+use Ladybug\Node\CodeNode;
+use Ladybug\Node\CollectionNode;
 use Ladybug\Node\EnumNode;
 use Ladybug\Node\Item;
 use Ladybug\Node\Method;
@@ -50,12 +52,13 @@ final class Analyzer
         private readonly int $arrayMaxLevel = 9,
         private readonly int $objectMaxLevel = 3,
         private readonly array $customInspectors = [],
+        private readonly bool $hideSecrets = false,
     ) {
         $this->inspectors = [
             ...$customInspectors,
             new SplInspector(),
             new DateInspector(),
-            new ClosureInspector(),
+            new ClosureInspector($hideSecrets),
             new DomInspector(),
             new ImageInspector(),
             new FileInspector(),
@@ -80,6 +83,18 @@ final class Analyzer
             is_object($value) => $this->analyzeObject($value, $level),
             default => $this->analyzeResource($value, $level), // @phpstan-ignore argument.type (PHPStan loses the type of closed resources)
         };
+    }
+
+    /**
+     * Like analyze(), but hides the value if it is a secret.
+     *
+     * @param bool $secret Whether it is known to be a secret, whatever its name
+     */
+    private function analyzeNamed(int|string $name, mixed $value, int $level, bool $secret = false): Node
+    {
+        return $this->hideSecrets && ($secret || Secrets::isName((string) $name)) && Secrets::isValue($value)
+            ? new NoteNode(Secrets::HIDDEN)
+            : $this->analyze($value, $level);
     }
 
     private function mathConstant(float $value): ?string
@@ -108,7 +123,12 @@ final class Analyzer
             default => [strlen($value), 'binary'],
         };
 
-        return new ScalarNode('string', $value, $length, $encoding);
+        return new ScalarNode('string', $this->clean($value), $length, $encoding);
+    }
+
+    private function clean(string $text): string
+    {
+        return $this->hideSecrets ? Secrets::clean($text) : $text;
     }
 
     /**
@@ -120,8 +140,12 @@ final class Analyzer
         $items = [];
 
         if (!$truncated) {
+            $isStackFrame = isset($value['function'], $value['args']);
             foreach ($value as $key => $element) {
-                $items[] = new Item($key, $this->analyze($element, $level + 1));
+                $items[] = new Item(
+                    $key,
+                    $this->analyzeNamed($key, $element, $level + 1, $isStackFrame && 'args' === $key),
+                );
             }
         }
 
@@ -196,11 +220,31 @@ final class Analyzer
             }
 
             if (null !== $node) {
-                return $node;
+                return $this->hideSecrets ? $this->cleanNode($node) : $node;
             }
         }
 
         return null;
+    }
+
+    /**
+     * Hides the secrets in the result of an inspector.
+     */
+    private function cleanNode(Node $node): Node
+    {
+        return match (true) {
+            $node instanceof CodeNode => new CodeNode($node->title, $this->clean($node->content)),
+            $node instanceof CollectionNode => new CollectionNode($node->title, array_map(
+                static fn(Item $item): Item => match (true) {
+                    !Secrets::isName((string) $item->key) => $item,
+                    $item->value instanceof ScalarNode && Secrets::isValue($item->value->value),
+                    $item->value instanceof ArrayNode && $item->value->length > 0 => new Item($item->key, new NoteNode(Secrets::HIDDEN)),
+                    default => $item,
+                },
+                $node->items,
+            )),
+            default => $node,
+        };
     }
 
     private function string(object $object): ?string
@@ -210,7 +254,7 @@ final class Analyzer
         }
 
         try {
-            return $object->__toString();
+            return $this->clean($object->__toString());
         } catch (\Throwable $e) {
             return sprintf('(__toString() threw %s)', $e::class);
         }
@@ -281,11 +325,12 @@ final class Analyzer
                     default => $name,
                 };
 
+                $secret = $this->isSensitive($reflected);
                 $properties[] = new Property(
                     $name,
                     !$reflected->isStatic() && array_key_exists($mangled, $values)
-                        ? $this->analyze($values[$mangled], $level + 1)
-                        : $this->propertyValue($object, $reflected, $level),
+                        ? $this->analyzeNamed($name, $values[$mangled], $level + 1, $secret)
+                        : $this->propertyValue($object, $reflected, $level, $secret),
                     Visibility::of($reflected),
                     $reflected->isStatic(),
                     $this->className($owner),
@@ -299,7 +344,7 @@ final class Analyzer
             if (!str_starts_with($name, "\0")) {
                 $properties[] = new Property(
                     $name,
-                    $this->analyze($value, $level + 1),
+                    $this->analyzeNamed($name, $value, $level + 1),
                     Visibility::Public,
                     false,
                     $this->className($class),
@@ -314,13 +359,31 @@ final class Analyzer
     }
 
     /**
+     * Whether the code marks the property as a secret.
+     */
+    private function isSensitive(\ReflectionProperty $property): bool
+    {
+        $class = $property->getDeclaringClass();
+        if (\SensitiveParameterValue::class === $class->getName()) {
+            return true;
+        }
+
+        // PHP does not copy #[\SensitiveParameter] to promoted properties
+        return $property->isPromoted() && array_any(
+            $class->getConstructor()?->getParameters() ?? [],
+            static fn(\ReflectionParameter $parameter): bool => $parameter->getName() === $property->getName()
+                && [] !== $parameter->getAttributes(\SensitiveParameter::class),
+        );
+    }
+
+    /**
      * Value of a property that is static or has no raw value.
      */
-    private function propertyValue(object $object, \ReflectionProperty $property, int $level): Node
+    private function propertyValue(object $object, \ReflectionProperty $property, int $level, bool $secret): Node
     {
         if ($property->isStatic()) {
             return $property->isInitialized()
-                ? $this->analyze($property->getValue(), $level + 1)
+                ? $this->analyzeNamed($property->getName(), $property->getValue(), $level + 1, $secret)
                 : new NoteNode('uninitialized');
         }
 
@@ -330,7 +393,7 @@ final class Analyzer
 
         // Properties computed by PHP itself, e.g. DOMNode::$nodeName
         try {
-            return $this->analyze($property->getValue($object), $level + 1);
+            return $this->analyzeNamed($property->getName(), $property->getValue($object), $level + 1, $secret);
         } catch (\Throwable) {
             return new NoteNode('not available');
         }
@@ -346,7 +409,7 @@ final class Analyzer
         $constants = [];
         foreach ($class->getReflectionConstants() as $constant) {
             try {
-                $constants[$constant->getName()] = $this->analyze($constant->getValue(), $level + 1);
+                $constants[$constant->getName()] = $this->analyzeNamed($constant->getName(), $constant->getValue(), $level + 1);
             } catch (\Throwable) {
                 $constants[$constant->getName()] = new NoteNode('not available');
             }
@@ -364,7 +427,7 @@ final class Analyzer
     {
         $methods = array_map(fn(\ReflectionMethod $method): Method => new Method(
             $method->getName(),
-            Signature::of($method),
+            Signature::of($method, $this->hideSecrets),
             Visibility::of($method),
             $method->isStatic(),
             $this->description($method),

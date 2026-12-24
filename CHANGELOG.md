@@ -2,6 +2,7 @@
 
 ## 2.1.0 (unreleased)
 
+- Passwords, tokens, API keys and similar values are hidden. To show them, set the new option `hide_secrets` to `false`
 - Fixed: the location was wrong if PHP itself called the helper, e.g. `array_map('ld', $items)`
 
 ## 2.0.1 (2026-12-24)
