@@ -74,6 +74,7 @@ final class Analyzer
                 $value::class,
                 $value->name,
                 $value instanceof \BackedEnum ? $value->value : null,
+                $this->location(new \ReflectionClass($value)),
             ),
             is_object($value) => $this->analyzeObject($value, $level),
             default => $this->analyzeResource($value, $level), // @phpstan-ignore argument.type (PHPStan loses the type of closed resources)
@@ -230,12 +231,22 @@ final class Analyzer
     }
 
     /**
+     * @param \ReflectionClass<covariant object> $class
+     */
+    private function location(\ReflectionClass $class): ?Location
+    {
+        $file = $class->getFileName();
+
+        return false !== $file ? new Location($file, (int) $class->getStartLine()) : null;
+    }
+
+    /**
      * @param \ReflectionClass<object> $class
      */
     private function classInfo(\ReflectionClass $class): ClassInfo
     {
         return new ClassInfo(
-            $class->getFileName() ?: null,
+            $this->location($class),
             $class->getNamespaceName(),
             $class->getParentClass() ? $class->getParentClass()->getName() : null,
             $class->getInterfaceNames(),

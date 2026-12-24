@@ -18,4 +18,6 @@ div.ladybug *{box-sizing:border-box}
 .ladybug .lb-code{margin:0;padding:8px;border:0;background:#fff;color:#333;font:12px/18px Menlo,Consolas,monospace;white-space:pre-wrap}
 .ladybug .lb-image{max-width:100%}
 .ladybug .lb-footer{text-align:right}
-.ladybug .lb-footer a{color:#fff;text-decoration:none}
+.ladybug .lb-link{color:inherit;text-decoration:none}
+.ladybug .lb-link:hover{text-decoration:underline}
+.ladybug .lb-editor{display:inline-block;width:16px;height:16px;background:center/14px no-repeat;vertical-align:-3px}

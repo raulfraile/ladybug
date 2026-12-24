@@ -44,9 +44,12 @@ final readonly class Location
      */
     public function link(): ?string
     {
-        $format = (string) ini_get('xdebug.file_link_format');
+        // Without the Xdebug extension, only get_cfg_var() can read it
+        $format = ini_get('xdebug.file_link_format') ?: get_cfg_var('xdebug.file_link_format');
 
-        return '' !== $format ? strtr($format, ['%f' => $this->file, '%l' => (string) $this->line]) : null;
+        return is_string($format) && '' !== $format
+            ? strtr($format, ['%f' => $this->file, '%l' => (string) $this->line])
+            : null;
     }
 
     public function __toString(): string

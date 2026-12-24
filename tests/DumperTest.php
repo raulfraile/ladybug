@@ -41,6 +41,30 @@ final class DumperTest extends TestCase
         self::assertSame("int 1\n", $this->dumper->dumpAt(null, 1));
     }
 
+    public function testBacktrace(): void
+    {
+        $this->dumper->setOption('backtrace', true);
+        $this->dumper->registerHelper('Ladybug\Tests\custom_helper');
+
+        foreach ([fn(): string => custom_helper($this->dumper), fn(): string => $this->dumper->dumpAt(null, 1)] as $dump) {
+            [, $backtrace] = explode(">> Backtrace\n", $dump());
+            $lines = explode("\n", $backtrace);
+
+            // The helper itself is omitted
+            self::assertStringContainsString('{closure', $lines[0]);
+            self::assertStringEndsWith(sprintf(' %s:%d', __FILE__, __LINE__ - 5), $lines[0]);
+            self::assertStringContainsString(self::class.'->testBacktrace', $lines[1]);
+            self::assertStringNotContainsString('custom_helper', $backtrace);
+        }
+
+        $this->dumper->setFormat('html');
+        self::assertStringContainsString('-&gt;testBacktrace', $this->dumper->dump(1));
+        $this->dumper->setFormat('toon');
+        self::assertSame('1', $this->dumper->dump(1));
+        $this->dumper->setOptions(['format' => 'text']);
+        self::assertStringNotContainsString('Backtrace', $this->dumper->dump(1));
+    }
+
     public function testRegisterHelper(): void
     {
         $this->dumper->registerHelper('\Ladybug\Tests\custom_helper');

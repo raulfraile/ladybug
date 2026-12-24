@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ladybug\Renderer;
 
+use Ladybug\Frame;
 use Ladybug\Location;
 use Ladybug\Node\ArrayNode;
 use Ladybug\Node\CodeNode;
@@ -30,14 +31,22 @@ final class HtmlRenderer implements Renderer
 {
     public function __construct(private readonly bool $expanded = false) {}
 
-    public function render(array $nodes, ?Location $location = null): string
+    public function render(array $nodes, ?Location $location = null, array $backtrace = []): string
     {
         $content = '';
         foreach ($nodes as $node) {
             $content .= '<div class="lb-dump">'.$this->node($node).'</div>';
         }
 
-        return '<div class="ladybug"><style>'.file_get_contents(__DIR__.'/ladybug.css').'</style>'.$content.$this->footer($location)."</div>\n";
+        return '<div class="ladybug"><style>'.$this->css().'</style>'.$content.$this->backtrace($backtrace).$this->footer($location)."</div>\n";
+    }
+
+    private function css(): string
+    {
+        // The editor does not depend on the file
+        $url = new Location('', 0)->link();
+
+        return file_get_contents(__DIR__.'/ladybug.css').(null !== $url ? Editor::fromUrl($url)->css() : '');
     }
 
     private function footer(?Location $location): string
@@ -46,12 +55,48 @@ final class HtmlRenderer implements Renderer
             return '';
         }
 
-        $text = $this->escape((string) $location);
-        $link = $location->link();
+        $label = '<span class="lb-label lb-private">'.$this->escape((string) $location).'</span>';
 
-        return '<div class="lb-footer"><span class="lb-label lb-private">'
-            .(null !== $link ? '<a href="'.$this->escape($link).'">'.$text.'</a>' : $text)
-            .'</span></div>';
+        return '<div class="lb-footer">'.$this->link($location, $label).'</div>';
+    }
+
+    /**
+     * @param list<Frame> $backtrace
+     */
+    private function backtrace(array $backtrace): string
+    {
+        if ([] === $backtrace) {
+            return '';
+        }
+
+        return $this->block('Backtrace'.$this->count(count($backtrace)), implode('', array_map(
+            fn(Frame $frame): string => '<div>'.$this->escape($frame->function).(null !== $frame->location
+                ? ' <span class="lb-note">'.$this->link($frame->location, $this->escape((string) $frame->location)).'</span>'
+                : '').'</div>',
+            $backtrace,
+        )));
+    }
+
+    /**
+     * Adds a link to open the location in the editor, with its icon. Without the setting, returns only the text.
+     *
+     * @param string $text HTML of the link. If empty, it only has the icon
+     */
+    private function link(?Location $location, string $text = ''): string
+    {
+        $url = $location?->link();
+        if (null === $url) {
+            return $text;
+        }
+
+        $editor = Editor::fromUrl($url);
+
+        return sprintf(
+            '<a class="lb-link" href="%s" title="Open in %s">%s<span class="lb-editor"></span></a>',
+            $this->escape($url),
+            $editor->name,
+            '' !== $text ? $text.' ' : '',
+        );
     }
 
     /**
@@ -64,6 +109,7 @@ final class HtmlRenderer implements Renderer
             $node instanceof ArrayNode => $this->array($node, $prefix),
             $node instanceof ObjectNode => $this->object($node, $prefix),
             $node instanceof EnumNode => $this->block($prefix.'enum ('.$this->escape($node->class.'::'.$node->case).')'
+                .$this->icon($node->location)
                 .(null !== $node->value ? ' '.$this->value(get_debug_type($node->value), (string) $node->value) : '')),
             $node instanceof ResourceNode => $this->block(
                 $prefix.'resource ('.$this->escape($node->resourceType).')',
@@ -160,7 +206,14 @@ final class HtmlRenderer implements Renderer
             );
         }
 
-        return $this->block($summary, $content);
+        return $this->block($summary.$this->icon($node->info?->location), $content);
+    }
+
+    private function icon(?Location $location): string
+    {
+        $link = $this->link($location);
+
+        return '' !== $link ? ' '.$link : '';
     }
 
     /**

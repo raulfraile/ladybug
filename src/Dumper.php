@@ -14,9 +14,10 @@ class Dumper
         'object_max_nesting_level' => 3,
         'expanded' => false,
         'silenced' => false,
+        'backtrace' => false,
     ];
 
-    /** @var array{format: Format|null, array_max_nesting_level: int, object_max_nesting_level: int, expanded: bool, silenced: bool} */
+    /** @var array{format: Format|null, array_max_nesting_level: int, object_max_nesting_level: int, expanded: bool, silenced: bool, backtrace: bool} */
     private array $options = self::DEFAULT_OPTIONS;
 
     /** @var list<string> */
@@ -53,7 +54,7 @@ class Dumper
 
         return ($this->options['format'] ?? Format::detect())
             ->renderer($this->options['expanded'])
-            ->render($nodes, $location);
+            ->render($nodes, $location, $this->options['backtrace'] ? Frame::backtrace($this->helpers) : []);
     }
 
     /**
@@ -124,6 +125,7 @@ class Dumper
                 break;
             case 'expanded':
             case 'silenced':
+            case 'backtrace':
                 if (!is_bool($value)) {
                     throw $this->invalidValue($name, 'a boolean');
                 }
