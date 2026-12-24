@@ -37,6 +37,26 @@ final class RendererTest extends TestCase
             TEXT, $this->render(Format::Text, [$value, 5], new Location('file.php', 12)));
     }
 
+    /**
+     * @see https://github.com/raulfraile/ladybug/issues/48
+     */
+    public function testEmptyArraysDoNotAddBlankLines(): void
+    {
+        $value = ['a' => [], 'b' => 1, 'c' => [[]], 'd' => []];
+        $expected = <<<'TEXT'
+            array(4)
+              [a]: array(0)
+              [b]: int 1
+              [c]: array(1)
+                [0]: array(0)
+              [d]: array(0)
+
+            TEXT;
+
+        self::assertSame($expected, $this->render(Format::Text, [$value]));
+        self::assertSame($expected, new ConsoleRenderer(false)->render([new Analyzer()->analyze($value)]));
+    }
+
     public function testObjectAsText(): void
     {
         $file = new \ReflectionClass(Point::class)->getFileName();
