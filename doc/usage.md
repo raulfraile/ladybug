@@ -75,7 +75,7 @@ echo $dumper->dumpAt(new Ladybug\Location('templates/page.html', 12), $var);
 ```
 
 In HTML, the location is a link if the PHP setting `xdebug.file_link_format` is set, e.g.
-`phpstorm://open?file=%f&line=%l`.
+`phpstorm://open?file=%f&line=%l`. The Xdebug extension is not needed.
 
 ## Objects
 

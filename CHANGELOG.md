@@ -2,6 +2,7 @@
 
 ## 2.0.1 (unreleased)
 
+- Fixed: `xdebug.file_link_format` was ignored if the Xdebug extension was not loaded
 - The development version of `master` is `2.0.x-dev`
 
 ## 2.0.0 (2026-12-24)
