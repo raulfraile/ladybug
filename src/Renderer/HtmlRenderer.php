@@ -27,9 +27,9 @@ use Ladybug\Node\Visibility;
  *
  * @internal
  */
-final class HtmlRenderer implements Renderer
+final readonly class HtmlRenderer implements Renderer
 {
-    public function __construct(private readonly bool $expanded = false) {}
+    public function __construct(private bool $expanded = false) {}
 
     #[\Override]
     public function render(array $nodes, ?Location $location = null, array $backtrace = []): string

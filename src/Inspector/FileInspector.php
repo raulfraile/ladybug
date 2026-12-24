@@ -42,14 +42,13 @@ final class FileInspector implements Inspector
             ];
         }
 
-        $items = [];
-        foreach ($data as $key => $item) {
-            if (null !== $item) {
-                $items[] = new Item($key, $analyze($item));
-            }
-        }
+        $data = array_filter($data, static fn(int|string|null $item): bool => null !== $item);
 
-        return new CollectionNode(false !== $stat ? 'File' : 'Stream', $items);
+        return new CollectionNode(false !== $stat ? 'File' : 'Stream', array_map(
+            static fn(string $key, int|string $item): Item => new Item($key, $analyze($item)),
+            array_keys($data),
+            $data,
+        ));
     }
 
     private function mimeType(string $path): ?string
