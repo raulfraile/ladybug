@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Ladybug\Renderer;
+
+use Ladybug\Location;
+use Ladybug\Node\ArrayNode;
+use Ladybug\Node\CodeNode;
+use Ladybug\Node\CollectionNode;
+use Ladybug\Node\EnumNode;
+use Ladybug\Node\ImageNode;
+use Ladybug\Node\Item;
+use Ladybug\Node\Node;
+use Ladybug\Node\NoteNode;
+use Ladybug\Node\ObjectNode;
+use Ladybug\Node\ObjectState;
+use Ladybug\Node\Property;
+use Ladybug\Node\ResourceNode;
+use Ladybug\Node\ScalarNode;
+
+/**
+ * One line per variable, without spaces nor information about the class except its name.
+ *
+ *     App\User{+id:15,#roles:["admin"],-status:App\Status::Active="active"}
+ */
+final class LlmRenderer implements Renderer
+{
+    public function render(array $nodes, ?Location $location = null): string
+    {
+        return implode("\n", array_map($this->node(...), $nodes));
+    }
+
+    private function node(Node $node): string
+    {
+        return match (true) {
+            $node instanceof ScalarNode => is_string($node->value) ? JsonRenderer::encode($node->value) : $node->text(),
+            $node instanceof ArrayNode => match (true) {
+                $node->truncated => sprintf('(array with %d items)', $node->length),
+                $node->list => $this->list($node->items),
+                default => '{'.$this->items($node->items).'}',
+            },
+            $node instanceof EnumNode => $node->class.'::'.$node->case
+                .(null !== $node->value ? '='.JsonRenderer::encode($node->value) : ''),
+            $node instanceof ObjectNode => $this->object($node),
+            $node instanceof ResourceNode => 'resource('.$node->resourceType.')'
+                .(null !== $node->details ? $this->node($node->details) : ''),
+            $node instanceof CollectionNode => null === ($node->items[0] ?? null)?->key
+                ? $this->list($node->items)
+                : '{'.$this->items($node->items).'}',
+            $node instanceof CodeNode => '{'.$node->title.':'.JsonRenderer::encode($node->content).'}',
+            $node instanceof ImageNode => sprintf('(%dx%d)', $node->width, $node->height),
+            $node instanceof NoteNode => '('.$node->text.')',
+            default => throw new \LogicException('Unsupported node '.$node::class),
+        };
+    }
+
+    private function object(ObjectNode $node): string
+    {
+        if (ObjectState::Expanded !== $node->state) {
+            return $node->class.'('.$node->state->value.')';
+        }
+
+        $details = null !== $node->details ? $this->node($node->details) : '';
+        $properties = array_map(fn (Property $property): string => $property->visibility->symbol()
+            .($property->static ? 'static ' : '')
+            .$this->key($property->name).':'.$this->node($property->value), $node->properties);
+
+        return $node->class.$details.([] !== $properties || '' === $details ? '{'.implode(',', $properties).'}' : '');
+    }
+
+    /**
+     * @param list<Item> $items
+     */
+    private function list(array $items): string
+    {
+        return '['.implode(',', array_map(fn (Item $item): string => $this->node($item->value), $items)).']';
+    }
+
+    /**
+     * @param list<Item> $items
+     */
+    private function items(array $items): string
+    {
+        return implode(',', array_map(
+            fn (Item $item): string => $this->key((string) $item->key).':'.$this->node($item->value),
+            $items,
+        ));
+    }
+
+    private function key(string $key): string
+    {
+        return preg_match('/^(\w+|-?\d+)$/D', $key) ? $key : JsonRenderer::encode($key);
+    }
+}
