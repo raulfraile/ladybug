@@ -30,6 +30,7 @@ final class SplInspector implements Inspector
         \ArrayIterator::class => 'Array',
     ];
 
+    #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
         if (!$value instanceof \Traversable || !isset(self::TITLES[$value::class])) {

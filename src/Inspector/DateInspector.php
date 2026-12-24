@@ -15,6 +15,7 @@ use Ladybug\Node\Node;
  */
 final class DateInspector implements Inspector
 {
+    #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
         if ($value instanceof \DateTimeInterface) {

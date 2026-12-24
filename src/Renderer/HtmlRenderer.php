@@ -27,10 +27,11 @@ use Ladybug\Node\Visibility;
  *
  * @internal
  */
-final class HtmlRenderer implements Renderer
+final readonly class HtmlRenderer implements Renderer
 {
-    public function __construct(private readonly bool $expanded = false) {}
+    public function __construct(private bool $expanded = false) {}
 
+    #[\Override]
     public function render(array $nodes, ?Location $location = null, array $backtrace = []): string
     {
         $content = '';
@@ -257,9 +258,9 @@ final class HtmlRenderer implements Renderer
     private function visibilityCounts(array $members): string
     {
         $result = '';
-        foreach (ObjectNode::countByVisibility($members) as $order => $count) {
-            $visibility = Visibility::cases()[$order]->value;
-            $result .= sprintf('<span class="lb-label lb-%s" title="%1$s">%d</span> ', $visibility, $count);
+        foreach (Visibility::cases() as $visibility) {
+            $count = count(array_filter($members, static fn(Property|Method $member): bool => $visibility === $member->visibility));
+            $result .= sprintf('<span class="lb-label lb-%s" title="%1$s">%d</span> ', $visibility->value, $count);
         }
 
         return '<span class="lb-right">'.$result.'</span>';

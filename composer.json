@@ -21,7 +21,7 @@
         "friendsofphp/php-cs-fixer": "^3.90",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-phpunit": "^2.0",
-        "phpunit/phpunit": "^12.0"
+        "phpunit/phpunit": "^13.5"
     },
     "suggest": {
         "ext-dom": "To dump the XML of DOM documents",

@@ -14,6 +14,7 @@ use Ladybug\Node\Node;
  */
 final class DomInspector implements Inspector
 {
+    #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
         if ($value instanceof \DOMDocument) {

@@ -1,4 +1,5 @@
 parameters:
     level: max
+    checkMissingOverrideMethodAttribute: true
     paths:
         - src

@@ -38,20 +38,21 @@ final class Analyzer
     private const array MATH_CONSTANTS = ['pi' => M_PI, 'e' => M_E, 'euler_mascheroni' => M_EULER];
 
     /** @var list<Inspector> */
-    private readonly array $builtInInspectors;
+    private readonly array $inspectors;
 
     /** @var array<int, true> Ids of the objects being analysed */
     private array $ancestors = [];
 
     /**
-     * @param list<Inspector> $inspectors Custom inspectors, which have priority over the built-in ones
+     * @param list<Inspector> $customInspectors They have priority over the built-in ones
      */
     public function __construct(
         private readonly int $arrayMaxLevel = 9,
         private readonly int $objectMaxLevel = 3,
-        private readonly array $inspectors = [],
+        private readonly array $customInspectors = [],
     ) {
-        $this->builtInInspectors = [
+        $this->inspectors = [
+            ...$customInspectors,
             new SplInspector(),
             new DateInspector(),
             new ClosureInspector(),
@@ -93,13 +94,10 @@ final class Analyzer
             return null;
         }
 
-        foreach (self::MATH_CONSTANTS as $name => $constant) {
-            if ($value === $constant || $value === round($constant, $decimals)) {
-                return $name;
-            }
-        }
-
-        return null;
+        return array_find_key(
+            self::MATH_CONSTANTS,
+            static fn(float $constant): bool => $value === $constant || $value === round($constant, $decimals),
+        );
     }
 
     private function analyzeString(string $value): ScalarNode
@@ -138,15 +136,14 @@ final class Analyzer
         $isOpen = is_resource($value);
         $details = $isOpen ? $this->inspect($value, $level) : null;
 
-        return new ResourceNode($isOpen ? get_resource_type($value) : 'closed', get_resource_id($value), $details);
+        return new ResourceNode($isOpen ? get_resource_type($value) : 'closed', $details);
     }
 
     private function analyzeObject(object $object, int $level): ObjectNode
     {
         $class = new \ReflectionClass($object);
         $id = spl_object_id($object);
-        // The name of anonymous classes contains a null byte followed by the path
-        $name = explode("\0", $object::class)[0];
+        $name = $this->className($class);
 
         $state = match (true) {
             isset($this->ancestors[$id]) => ObjectState::Recursion,
@@ -156,7 +153,7 @@ final class Analyzer
         };
 
         if (ObjectState::Expanded !== $state) {
-            return new ObjectNode($name, $id, $state);
+            return new ObjectNode($name, $state);
         }
 
         $this->ancestors[$id] = true;
@@ -166,7 +163,6 @@ final class Analyzer
         try {
             return new ObjectNode(
                 $name,
-                $id,
                 $state,
                 $this->classInfo($class),
                 $this->properties($object, $class, $level),
@@ -192,21 +188,11 @@ final class Analyzer
             try {
                 $node = $inspector->inspect($value, $analyze);
             } catch (\Throwable $e) {
-                // An error in an inspector must be visible, but not break the dump
-                return new NoteNode(sprintf('inspector failed with %s: %s', $e::class, $e->getMessage()));
-            }
-
-            if (null !== $node) {
-                return $node;
-            }
-        }
-
-        foreach ($this->builtInInspectors as $inspector) {
-            try {
-                $node = $inspector->inspect($value, $analyze);
-            } catch (\Throwable) {
+                // Errors in custom inspectors must be visible, but not break the dump. The built-in ones can fail with
                 // e.g. date objects whose constructor was not called
-                continue;
+                $node = in_array($inspector, $this->customInspectors, true)
+                    ? new NoteNode(sprintf('inspector failed with %s: %s', $e::class, $e->getMessage()))
+                    : null;
             }
 
             if (null !== $node) {
@@ -228,6 +214,16 @@ final class Analyzer
         } catch (\Throwable $e) {
             return sprintf('(__toString() threw %s)', $e::class);
         }
+    }
+
+    /**
+     * The name of anonymous classes contains a null byte followed by the path, which is removed.
+     *
+     * @param \ReflectionClass<covariant object> $class
+     */
+    private function className(\ReflectionClass $class): string
+    {
+        return explode("\0", $class->getName())[0];
     }
 
     /**
@@ -285,39 +281,29 @@ final class Analyzer
                     default => $name,
                 };
 
-                if ($reflected->isStatic()) {
-                    $node = $reflected->isInitialized()
-                        ? $this->analyze($reflected->getValue(), $level + 1)
-                        : new NoteNode('uninitialized');
-                } elseif (array_key_exists($mangled, $values)) {
-                    $node = $this->analyze($values[$mangled], $level + 1);
-                } elseif ($owner->isInternal()) {
-                    // Properties computed by PHP itself, e.g. DOMNode::$nodeName
-                    try {
-                        $node = $this->analyze($reflected->getValue($object), $level + 1);
-                    } catch (\Throwable) {
-                        $node = new NoteNode('not available');
-                    }
-                } else {
-                    $node = new NoteNode($reflected->isVirtual() ? 'virtual' : 'uninitialized');
-                }
-
-                unset($values[$mangled]);
                 $properties[] = new Property(
                     $name,
-                    $node,
+                    !$reflected->isStatic() && array_key_exists($mangled, $values)
+                        ? $this->analyze($values[$mangled], $level + 1)
+                        : $this->propertyValue($object, $reflected, $level),
                     Visibility::of($reflected),
                     $reflected->isStatic(),
-                    explode("\0", $owner->getName())[0],
+                    $this->className($owner),
                 );
+                unset($values[$mangled]);
             }
         }
 
         foreach ($values as $name => $value) {
             $name = (string) $name;
             if (!str_starts_with($name, "\0")) {
-                $owner = explode("\0", $object::class)[0];
-                $properties[] = new Property($name, $this->analyze($value, $level + 1), Visibility::Public, false, $owner);
+                $properties[] = new Property(
+                    $name,
+                    $this->analyze($value, $level + 1),
+                    Visibility::Public,
+                    false,
+                    $this->className($class),
+                );
             }
         }
 
@@ -325,6 +311,29 @@ final class Analyzer
             <=> [$a->static, $b->visibility->order(), strtolower($b->name)]);
 
         return $properties;
+    }
+
+    /**
+     * Value of a property that is static or has no raw value.
+     */
+    private function propertyValue(object $object, \ReflectionProperty $property, int $level): Node
+    {
+        if ($property->isStatic()) {
+            return $property->isInitialized()
+                ? $this->analyze($property->getValue(), $level + 1)
+                : new NoteNode('uninitialized');
+        }
+
+        if (!$property->getDeclaringClass()->isInternal()) {
+            return new NoteNode($property->isVirtual() ? 'virtual' : 'uninitialized');
+        }
+
+        // Properties computed by PHP itself, e.g. DOMNode::$nodeName
+        try {
+            return $this->analyze($property->getValue($object), $level + 1);
+        } catch (\Throwable) {
+            return new NoteNode('not available');
+        }
     }
 
     /**

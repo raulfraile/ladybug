@@ -42,7 +42,7 @@ final class Toon
     }
 
     /**
-     * Converts all the objects to stdClass, so that arrays are always lists.
+     * Checks the values and converts all the objects to stdClass, so that arrays are always lists.
      */
     private static function normalize(mixed $value): mixed
     {
@@ -51,11 +51,19 @@ final class Toon
         }
 
         if (is_array($value) || $value instanceof \stdClass) {
-            return (object) array_map(self::normalize(...), (array) $value);
+            $fields = (array) $value;
+            // The names only need the check
+            array_map(self::normalize(...), array_keys($fields));
+
+            return (object) array_map(self::normalize(...), $fields);
         }
 
         if (null !== $value && !is_scalar($value)) {
             throw new \InvalidArgumentException(sprintf('Cannot encode %s as TOON.', get_debug_type($value)));
+        }
+
+        if (is_string($value) && !mb_check_encoding($value, 'UTF-8')) {
+            throw new \InvalidArgumentException('TOON strings must be valid UTF-8.');
         }
 
         return $value;
@@ -249,10 +257,6 @@ final class Toon
 
     private static function needsQuotes(string $value): bool
     {
-        if (!mb_check_encoding($value, 'UTF-8')) {
-            throw new \InvalidArgumentException('TOON strings must be valid UTF-8.');
-        }
-
         return in_array($value, ['', 'true', 'false', 'null'], true)
             || 1 === preg_match('/^[ \t#-]|[ \t]$|[:"\\\\\[\]{},\x00-\x1F]/D', $value)
             || 1 === preg_match('/^[+-]?[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?$/iD', $value);
@@ -260,10 +264,6 @@ final class Toon
 
     private static function quote(string $value): string
     {
-        if (!mb_check_encoding($value, 'UTF-8')) {
-            throw new \InvalidArgumentException('TOON strings must be valid UTF-8.');
-        }
-
         $escaped = preg_replace_callback(
             '/[\\\\"\x00-\x1F]/',
             static fn(array $matches): string => match ($matches[0]) {
@@ -290,16 +290,7 @@ final class Toon
             return '0';
         }
 
-        // Shortest digits that identify the number, e.g. -1.5e-7
-        [$mantissa, $exponent] = explode('e', strtolower(sprintf('%.17e', $value)));
-        for ($precision = 0; $precision < 17; ++$precision) {
-            $candidate = sprintf('%.'.$precision.'e', $value);
-            if ((float) $candidate === $value) {
-                [$mantissa, $exponent] = explode('e', $candidate);
-                break;
-            }
-        }
-
+        [$mantissa, $exponent] = explode('e', self::shortest($value));
         $exponent = (int) $exponent;
         $sign = $value < 0 ? '-' : '';
         $digits = rtrim(str_replace(['-', '.'], '', $mantissa), '0');
@@ -318,5 +309,20 @@ final class Toon
         $fraction = substr($digits, $exponent + 1);
 
         return $sign.$integer.('' !== $fraction ? '.'.$fraction : '');
+    }
+
+    /**
+     * Scientific notation with the fewest digits that identify the number, e.g. -1.5e-7.
+     */
+    private static function shortest(float $value): string
+    {
+        for ($precision = 0; $precision < 17; ++$precision) {
+            $candidate = sprintf('%.'.$precision.'e', $value);
+            if ((float) $candidate === $value) {
+                return $candidate;
+            }
+        }
+
+        return sprintf('%.17e', $value);
     }
 }
