@@ -24,6 +24,7 @@ final class XmlRenderer implements Renderer
     /** Fields that contain dumped data, which can have several lines */
     private const array ELEMENTS = ['value', 'string', 'signature', 'description'];
 
+    #[\Override]
     public function render(array $nodes, ?Location $location = null, array $backtrace = []): string
     {
         $result = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<result>\n";

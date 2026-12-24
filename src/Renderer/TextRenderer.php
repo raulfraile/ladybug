@@ -27,6 +27,7 @@ class TextRenderer implements Renderer
 {
     private const string INDENT = '  ';
 
+    #[\Override]
     public function render(array $nodes, ?Location $location = null, array $backtrace = []): string
     {
         $result = '';

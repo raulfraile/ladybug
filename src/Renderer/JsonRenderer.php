@@ -11,6 +11,7 @@ use Ladybug\Location;
  */
 final class JsonRenderer implements Renderer
 {
+    #[\Override]
     public function render(array $nodes, ?Location $location = null, array $backtrace = []): string
     {
         return self::encode(array_map(Exporter::export(...), $nodes), JSON_PRETTY_PRINT);

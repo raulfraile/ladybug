@@ -15,6 +15,7 @@ use Ladybug\Node\Node;
  */
 final class FileInspector implements Inspector
 {
+    #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
         if (!is_resource($value) || 'stream' !== get_resource_type($value)) {

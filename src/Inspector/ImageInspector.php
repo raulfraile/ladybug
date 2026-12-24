@@ -14,6 +14,7 @@ use Ladybug\Node\Node;
  */
 final class ImageInspector implements Inspector
 {
+    #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
         if (!$value instanceof \GdImage) {

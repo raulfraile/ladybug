@@ -16,6 +16,7 @@ use Ladybug\Signature;
  */
 final class ClosureInspector implements Inspector
 {
+    #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
         if (!$value instanceof \Closure) {

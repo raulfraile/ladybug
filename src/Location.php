@@ -52,6 +52,7 @@ final readonly class Location
             : null;
     }
 
+    #[\Override]
     public function __toString(): string
     {
         return $this->file.':'.$this->line;

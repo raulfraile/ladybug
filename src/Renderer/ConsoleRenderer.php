@@ -37,6 +37,7 @@ final class ConsoleRenderer extends TextRenderer
         $this->colors = $colors ?? self::supportsColors();
     }
 
+    #[\Override]
     protected function style(string $style, string $text): string
     {
         if (!$this->colors || '' === $text) {
