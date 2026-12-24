@@ -27,14 +27,26 @@ class TextRenderer implements Renderer
 {
     private const string INDENT = '  ';
 
-    public function render(array $nodes, ?Location $location = null): string
+    public function render(array $nodes, ?Location $location = null, array $backtrace = []): string
     {
         $result = '';
         foreach ($nodes as $node) {
             $result .= $this->node($node, 1)."\n";
         }
 
-        return null !== $location ? $result."\n".$this->style('location', (string) $location)."\n" : $result;
+        if (null !== $location) {
+            $result .= "\n".$this->style('location', (string) $location)."\n";
+        }
+
+        if ([] !== $backtrace) {
+            $result .= "\n".$this->heading('Backtrace')."\n";
+            foreach ($backtrace as $frame) {
+                $result .= self::INDENT.$this->escape($frame->function)
+                    .(null !== $frame->location ? ' '.$this->style('location', (string) $frame->location) : '')."\n";
+            }
+        }
+
+        return $result;
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ladybug\Tests;
 
 use Ladybug\Analyzer;
+use Ladybug\Location;
 use Ladybug\Node\ArrayNode;
 use Ladybug\Node\EnumNode;
 use Ladybug\Node\Method;
@@ -106,7 +107,7 @@ final class AnalyzerTest extends TestCase
 
         self::assertSame(Example::class, $node->class);
         self::assertNotNull($node->info);
-        self::assertSame(new \ReflectionClass(Example::class)->getFileName(), $node->info->file);
+        self::assertSame(new \ReflectionClass(Example::class)->getFileName(), $node->info->location?->file);
         self::assertSame('Ladybug\Tests\Classes', $node->info->namespace);
         self::assertSame(ParentClass::class, $node->info->parent);
         self::assertSame([\Countable::class], $node->info->interfaces);
@@ -121,7 +122,7 @@ final class AnalyzerTest extends TestCase
 
         self::assertEquals(new ScalarNode('int', 1), $this->property($node, 'readonly')->value);
         self::assertEquals(new NoteNode('uninitialized'), $this->property($node, 'uninitialized')->value);
-        self::assertEquals(new EnumNode(Suit::class, 'Hearts', 'H'), $this->property($node, 'suit')->value);
+        self::assertEquals(new EnumNode(Suit::class, 'Hearts', 'H', new Location((string) new \ReflectionClass(Suit::class)->getFileName(), 7)), $this->property($node, 'suit')->value);
         self::assertSame(Visibility::Private, $this->property($node, 'fromTrait')->visibility);
 
         $instances = $this->property($node, 'instances');

@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Ladybug\Node;
 
+use Ladybug\Location;
+
 /**
  * @internal
  */
 final readonly class ClassInfo
 {
     /**
-     * @param string|null  $file       Null for built-in classes
-     * @param list<string> $interfaces
-     * @param list<string> $traits
+     * @param Location|null $location   Null for built-in classes
+     * @param list<string>  $interfaces
+     * @param list<string>  $traits
      */
     public function __construct(
-        public ?string $file,
+        public ?Location $location,
         public string $namespace,
         public ?string $parent,
         public array $interfaces,
@@ -32,7 +34,7 @@ final readonly class ClassInfo
     public function labels(): array
     {
         return array_filter([
-            'Filename' => $this->file ?? 'built-in',
+            'Filename' => $this->location->file ?? 'built-in',
             'Interfaces' => implode(', ', $this->interfaces),
             'Traits' => implode(', ', $this->traits),
             'Namespace' => $this->namespace,

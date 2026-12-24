@@ -49,6 +49,7 @@ parentheses, e.g. `(uninitialized)`.
 | `object_max_nesting_level` | `3` | Depth at which the contents of objects are omitted |
 | `expanded` | `false` | Whether HTML blocks are open |
 | `silenced` | `false` | Disables all the dumps |
+| `backtrace` | `false` | Shows the calls that led to the dump, without their arguments (`html`, `console` and `text`) |
 
 ```php
 $dumper->setOption('object_max_nesting_level', 5);
@@ -74,8 +75,21 @@ If the detected location is not useful, e.g. in compiled templates, set it with 
 echo $dumper->dumpAt(new Ladybug\Location('templates/page.html', 12), $var);
 ```
 
-In HTML, the location is a link if the PHP setting `xdebug.file_link_format` is set, e.g.
-`phpstorm://open?file=%f&line=%l`. The Xdebug extension is not needed.
+### Links to the editor
+
+In HTML, locations, classes and enums have a link to open them in your editor if you set `xdebug.file_link_format` in
+`php.ini`. The Xdebug extension is not needed. For example:
+
+```ini
+; PhpStorm
+xdebug.file_link_format = "phpstorm://open?file=%f&line=%l"
+; VS Code
+xdebug.file_link_format = "vscode://file/%f:%l"
+```
+
+The icon depends on what is before `://`. These are recognised: `cursor`, `emacs`, `idea`, `jetbrains`, `mvim`,
+`netbeans`, `nova`, `phpstorm`, `subl`, `sublime`, `txmt`, `vscode`, `vscode-insiders`, `vscodium`, `windsurf` and
+`zed`. The rest have a generic icon.
 
 ## Objects
 

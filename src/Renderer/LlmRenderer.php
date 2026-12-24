@@ -30,7 +30,7 @@ use Ladybug\Node\ScalarNode;
  */
 final class LlmRenderer implements Renderer
 {
-    public function render(array $nodes, ?Location $location = null): string
+    public function render(array $nodes, ?Location $location = null, array $backtrace = []): string
     {
         return implode("\n", array_map($this->node(...), $nodes));
     }

@@ -28,7 +28,7 @@ use Ladybug\Toon;
  */
 final class ToonRenderer implements Renderer
 {
-    public function render(array $nodes, ?Location $location = null): string
+    public function render(array $nodes, ?Location $location = null, array $backtrace = []): string
     {
         return Toon::encode(1 === count($nodes) ? $this->value($nodes[0]) : array_map($this->value(...), $nodes));
     }

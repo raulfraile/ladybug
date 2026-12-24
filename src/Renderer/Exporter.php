@@ -100,7 +100,7 @@ final class Exporter
         return self::filter([
             'type' => 'object',
             'class' => $node->class,
-            'file' => $node->info?->file,
+            'file' => $node->info?->location?->file,
             'namespace' => $node->info?->namespace,
             'parent' => $node->info?->parent,
             'interfaces' => $node->info?->interfaces,
