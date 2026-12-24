@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+- Fixed: the location was wrong if PHP itself called the helper, e.g. `array_map('ld', $items)`
+
 ## 2.0.1 (2026-12-24)
 
 - In HTML, classes and enums have a link to open them in the editor, if `xdebug.file_link_format` is set (#4)
