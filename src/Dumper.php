@@ -25,6 +25,16 @@ class Dumper
      */
     public function dump(mixed ...$variables): string
     {
+        return $this->dumpAt(Location::detect($this->helpers), ...$variables);
+    }
+
+    /**
+     * Like dump(), but shows the given location instead of detecting it.
+     *
+     * @param Location|null $location Null to not show any location
+     */
+    public function dumpAt(?Location $location, mixed ...$variables): string
+    {
         if ($this->options['silenced']) {
             return '';
         }
@@ -37,7 +47,7 @@ class Dumper
 
         return ($this->options['format'] ?? Format::detect())
             ->renderer($this->options['expanded'])
-            ->render($nodes, Location::detect($this->helpers));
+            ->render($nodes, $location);
     }
 
     /**

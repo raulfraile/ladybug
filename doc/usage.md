@@ -68,6 +68,12 @@ function debug(mixed $var): void
 getLadybug()->registerHelper('debug'); // or 'App\Debug::dump'
 ```
 
+If the detected location is not useful, e.g. in compiled templates, set it with `dumpAt()`:
+
+```php
+echo $dumper->dumpAt(new Ladybug\Location('templates/page.html', 12), $var);
+```
+
 In HTML, the location is a link if the PHP setting `xdebug.file_link_format` is set, e.g.
 `phpstorm://open?file=%f&line=%l`.
 

@@ -11,7 +11,8 @@ These packages are now part of Ladybug or are not needed, and can't be installed
 
 - **Themes**: `ladybug_set_theme()`, `Dumper::setTheme()`, `Dumper::getTheme()` and the option `theme`.
 - **Plugins**: custom inspectors, metadata and types can't be registered.
-- `Dumper::setCallLineFileCallback()` and the option `extra_helpers`. Use `Dumper::registerHelper()`.
+- `Dumper::setCallLineFileCallback()` and the option `extra_helpers`. Use `Dumper::registerHelper()` or
+  `Dumper::dumpAt()`.
 - The format `php`, and the inspectors of the removed `mysql` extension.
 - Links and icons of Aura, Silex, Stack, Yolo and Zend Framework.
 

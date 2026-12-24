@@ -6,6 +6,7 @@ namespace Ladybug\Tests;
 
 use Ladybug\Dumper;
 use Ladybug\Format;
+use Ladybug\Location;
 use Ladybug\Tests\Classes\Point;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +30,12 @@ final class DumperTest extends TestCase
     {
         self::assertSame(sprintf("int 1\n\n%s:%d\n", __FILE__, __LINE__), $this->dumper->dump(1));
         self::assertSame(sprintf("int 1\nint 2\n\n%s:%d\n", __FILE__, __LINE__), $this->dumper->dump(a: 1, b: 2));
+    }
+
+    public function testDumpAt(): void
+    {
+        self::assertSame("int 1\nint 2\n\npage.twig:12\n", $this->dumper->dumpAt(new Location('page.twig', 12), 1, 2));
+        self::assertSame("int 1\n", $this->dumper->dumpAt(null, 1));
     }
 
     public function testRegisterHelper(): void

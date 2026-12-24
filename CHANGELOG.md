@@ -8,6 +8,7 @@ See the [upgrade guide](UPGRADE-2.0.md).
 - Removed all the dependencies, themes and plugins
 - Integrated the helpers and the inspectors of `ladybug-plugin-extra`
 - Added the `toon` and `llm` formats
+- Added `Dumper::dumpAt()`, to choose the location shown
 - JSON, XML and YAML do not need additional packages
 - New HTML output based on the "modern" theme, without iframes nor JavaScript
 - Support for enums, property hooks, lazy objects, uninitialized properties and all kinds of types
