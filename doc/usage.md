@@ -29,7 +29,7 @@ $dumper->setFormat(null); // Automatic
 
 | Format | |
 |---|---|
-| `html` | Collapsible blocks. Self-contained and without JavaScript |
+| `html` | Collapsible blocks. Self-contained and without JavaScript. Light or dark, as the system |
 | `console` | Text with colours, if the output is a terminal and `NO_COLOR` is not set |
 | `text` | Plain text |
 | `json`, `xml` | All the information, including types, methods and constants |
