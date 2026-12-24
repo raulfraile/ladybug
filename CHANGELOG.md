@@ -7,6 +7,7 @@
   (1,000 per array), where `0` means no limit
 - Objects that appear several times in a dump have a number, e.g. `object(User) #1` (`html`, `console` and `text`)
 - The HTML format has dark colours if the system prefers them
+- The package no longer includes tests, documentation nor examples
 - Fixed: the location was wrong if PHP itself called the helper, e.g. `array_map('ld', $items)`
 
 ## 2.0.1 (2026-12-24)
