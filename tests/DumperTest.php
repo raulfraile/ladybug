@@ -145,7 +145,7 @@ final class DumperTest extends TestCase
         self::assertSame(Format::Json, $this->dumper->getFormat());
         self::assertJson($this->dumper->dump(1));
 
-        $this->expectExceptionMessage('Unknown format "foo". Available formats: html, console,');
+        $this->expectExceptionMessageIsOrContains('Unknown format "foo". Available formats: html, console,');
         $this->dumper->setFormat('foo');
     }
 
