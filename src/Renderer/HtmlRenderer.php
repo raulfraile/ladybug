@@ -91,11 +91,10 @@ final class HtmlRenderer implements Renderer
         $editor = Editor::fromUrl($url);
 
         return sprintf(
-            '<a class="lb-link" href="%s" title="Open in %s">%s%s</a>',
+            '<a class="lb-link" href="%s" title="Open in %s">%s<span class="lb-editor"></span></a>',
             $this->escape($url),
             $editor->name,
             '' !== $text ? $text.' ' : '',
-            $editor->icon(),
         );
     }
 

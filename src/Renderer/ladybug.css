@@ -20,4 +20,4 @@ div.ladybug *{box-sizing:border-box}
 .ladybug .lb-footer{text-align:right}
 .ladybug .lb-link{color:inherit;text-decoration:none}
 .ladybug .lb-link:hover{text-decoration:underline}
-.ladybug .lb-editor{display:inline-block;padding:0 3px;border-radius:3px;color:#fff;font:bold 10px/14px Helvetica,Arial,sans-serif;vertical-align:1px}
+.ladybug .lb-editor{display:inline-block;width:18px;height:18px;border-radius:3px;background:#fff center/14px no-repeat;vertical-align:-4px}

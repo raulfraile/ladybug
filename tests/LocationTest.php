@@ -17,7 +17,7 @@ final class LocationTest extends TestCase
     }
 
     #[DataProvider('editors')]
-    public function testEditorIcons(string $format, string $name, string $icon): void
+    public function testEditorIcons(string $format, string $name): void
     {
         $html = $this->runWith($format, 'echo new Ladybug\Renderer\HtmlRenderer()->render([
             new Ladybug\Analyzer()->analyze(new Ladybug\Tests\Classes\Point(1, 2)),
@@ -28,35 +28,31 @@ final class LocationTest extends TestCase
         // Point, Suit and the location. Built-in classes have no file
         self::assertSame(3, substr_count($html, '<a '));
         self::assertSame(3, substr_count($html, ' title="Open in '.$name.'">'));
-        self::assertSame(3, substr_count($html, '<span class="lb-editor">'.$icon.'</span></a>'));
-        self::assertSame('' === $icon ? 1 : 0, preg_match_all('~url\(data:image/svg\+xml;base64,([^)]+)\)~', $html, $logos));
-        foreach ($logos[1] as $logo) {
-            self::assertNotFalse(simplexml_load_string((string) base64_decode($logo, true)));
-        }
+        // The icon is only once
+        self::assertSame(1, substr_count($html, 'data:image/svg+xml'));
         $line = new \ReflectionClass(Classes\Point::class)->getStartLine();
         self::assertStringContainsString('Classes/Point.php:'.$line.'"', $html);
         self::assertStringContainsString('/a b.php:12"', $html);
     }
 
     /**
-     * @return iterable<string, array{string, string, string}>
+     * @return iterable<string, array{string, string}>
      */
     public static function editors(): iterable
     {
-        yield 'PhpStorm' => ['phpstorm://%f:%l', 'PhpStorm', ''];
-        yield 'without logo' => ['txmt://%f:%l', 'TextMate', 'TM'];
-        yield 'VS Code' => ['vscode://file/%f:%l', 'VS Code', ''];
-        yield 'uppercase' => ['ZED://file/%f:%l', 'Zed', ''];
-        yield 'unknown' => ['http://localhost/%f:%l', 'editor', '&#8599;'];
+        yield 'PhpStorm' => ['phpstorm://%f:%l', 'PhpStorm'];
+        yield 'VS Code' => ['vscode://file/%f:%l', 'VS Code'];
+        yield 'uppercase' => ['ZED://file/%f:%l', 'Zed'];
+        yield 'unknown' => ['http://localhost/%f:%l', 'editor'];
     }
 
-    public function testAllLogosExist(): void
+    public function testIcons(): void
     {
         $editors = new \ReflectionClassConstant(Editor::class, 'EDITORS')->getValue();
         self::assertIsArray($editors);
-        foreach (array_keys($editors) as $scheme) {
-            // A missing file would trigger a warning
-            self::assertStringContainsString('background:', Editor::fromUrl($scheme.'://')->css());
+        foreach ([...array_keys($editors), 'unknown'] as $scheme) {
+            self::assertSame(1, preg_match('/base64,([^)]+)\)/', Editor::fromUrl($scheme.'://')->css(), $matches));
+            self::assertNotFalse(simplexml_load_string((string) base64_decode($matches[1], true)), $scheme);
         }
     }
 

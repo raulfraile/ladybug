@@ -87,11 +87,10 @@ xdebug.file_link_format = "phpstorm://open?file=%f&line=%l"
 xdebug.file_link_format = "vscode://file/%f:%l"
 ```
 
-The icon depends on what is before `://`. These are recognised: `cursor`, `emacs`, `idea`, `jetbrains`, `mvim`,
-`netbeans`, `nova`, `phpstorm`, `subl`, `sublime`, `txmt`, `vscode`, `vscode-insiders`, `vscodium`, `windsurf` and
-`zed`. The rest have a generic icon.
-
-The logos are from [Simple Icons](https://simpleicons.org) (CC0). They are trademarks of their respective owners.
+The icon depends on what is before `://`. These are recognised: `antigravity`, `codebuddy`, `cursor`, `devin`, `emacs`,
+`idea`, `jetbrains`, `kiro`, `mvim`, `netbeans`, `nvim`, `phpstorm`, `qoder`, `subl`, `sublime`, `trae`, `trae-cn`,
+`vscode`, `vscode-insiders`, `vscodium`, `windsurf` and `zed`. The rest have a generic icon. The logos are trademarks of
+their respective owners, and their licences are in [LICENSE.md](../src/Renderer/icons/LICENSE.md).
 
 ## Objects
 
