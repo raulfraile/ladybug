@@ -2,28 +2,48 @@
 
 require_once __DIR__.'/../vendor/autoload.php';
 
-// DateTime object
-$date = new DateTime();
+enum Status: string
+{
+    case Active = 'active';
+    case Banned = 'banned';
+}
 
-// DOMDocument object
-$sXml = <<<XML
-<books>
-    <book id="1">
-        <title>PHP 5 Power Programming</title>
-        <author>Andi Gutmans, Stig Bakken, Derick Rethans</author>
-    </book>
-    <book id="2">
-        <title>Clean Code: A Handbook of Agile Software Craftsmanship</title>
-        <author>Robert C. Martin</author>
-    </book>
-</books>
-XML;
-$dom = new DOMDocument();
-$dom->loadXml($sXml);
+final class User
+{
+    public const int MAX_ROLES = 5;
 
-// ReflectionClass object
-$reflected = new ReflectionClass('\Ladybug\Dumper');
+    public ?User $manager = null;
 
-$ladybug = new \Ladybug\Dumper();
-$ladybug->setTheme('modern');
-echo $ladybug->dump($dom, $reflected, $date);
+    /** @param list<string> $roles */
+    public function __construct(
+        public readonly string $name,
+        protected array $roles = [],
+        private Status $status = Status::Active,
+    ) {
+    }
+
+    /**
+     * Prevents the user from logging in.
+     */
+    public function ban(): void
+    {
+        $this->status = Status::Banned;
+    }
+}
+
+$user = new User('Raul', ['admin']);
+$user->manager = $user;
+
+$document = new DOMDocument();
+$document->loadXML(<<<XML
+    <books>
+        <book id="1">
+            <title>PHP 5 Power Programming</title>
+        </book>
+        <book id="2">
+            <title>Clean Code</title>
+        </book>
+    </books>
+    XML);
+
+ladybug_dump($user, $document, new DateTimeImmutable());

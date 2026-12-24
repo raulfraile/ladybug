@@ -6,12 +6,15 @@ First of all, **thank you** for contributing, **you are awesome**!
 Here are a few rules to follow in order to ease code reviews, and discussions before
 maintainers accept and merge your work.
 
-You MUST follow the [PSR-1](http://www.php-fig.org/psr/1/) and
-[PSR-2](http://www.php-fig.org/psr/2/). If you don't know about any of them, you
-should really read the recommendations. Can't wait? Use the [PHP-CS-Fixer
-tool](http://cs.sensiolabs.org/).
+You MUST follow the [PER Coding Style](https://www.php-fig.org/per/coding-style/).
 
-You MUST run the test suite.
+You MUST run the test suite and the static analysis:
+
+```bash
+composer install
+composer test
+composer analyse
+```
 
 You MUST write (or update) unit tests.
 

@@ -1,56 +1,80 @@
 # Usage
 
-You need to `require` the Composer's autoload file. Once loaded, you will be able to use
-the helpers as well as create `Dumper` instancies:
-
-``` php
-<?php
-require 'vendor/autoload.php';
-
-$var = 1;
-
-ladybug_dump($var); // or ld($var);
-// ladybug_dump_die($var); // or ldd($var);
-```
-
-Creating an instance of the `Dumper`:
-
-``` php
-<?php
-require 'vendor/autoload.php';
-
-$dumper = new \Ladybug\Dumper();
-echo $dumper->dump($var);
-```
-
-In both cases the result is the same:
-
-<img style="border:1px solid #ccc; padding:1px" src="https://github.com/raulfraile/ladybug/raw/master/doc/images/int_modern.png" />
-
 ## Helpers
 
-The library provides some helpers and shortcuts for easier use:
+| Helper | Shortcut | |
+|---|---|---|
+| `ladybug_dump(...$vars)` | `ld()` | Dumps one or more variables |
+| `ladybug_dump_die(...$vars)` | `ldd()` | Dumps and terminates the script |
+| `ladybug_dump_class(...$vars)` | `ldc()` | Dumps without the contents of objects |
+| `ladybug_dump_class_die(...$vars)` | `ldcd()` | The same, and terminates the script |
+| `ladybug_set_format($format)` | | Sets the format |
+| `ladybug_set_option($name, $value)` | | Sets an option |
+| `ladybug_set_options($options)` | | Sets several options |
 
-### Dump variables
+The shortcuts are not defined if the functions already exist. `getLadybug()` returns the `Ladybug\Dumper` instance
+that the helpers use.
 
-`ladybug_dump($var1[, $var2[, ...]])`: Dumps one or more variables
+## Formats
 
-`ladybug_dump_die($var1[, $var2[, ...]])`: Dumps one or more variables and
-terminates the current script
+By default, the format is `console` on the command line, `text` for Ajax requests (those with the header
+`X-Requested-With: XMLHttpRequest`) and `html` otherwise. To choose another one, use its name or the
+`Ladybug\Format` enum:
 
-`ld($var1[, $var2[, ...]])`: Shortcut for ladybug_dump
+```php
+ladybug_set_format('toon');
+$dumper->setFormat(Ladybug\Format::Toon);
+$dumper->setFormat(null); // Automatic
+```
 
-`ldd($var1[, $var2[, ...]])`: Shortcut for ladybug_dump_die
+| Format | |
+|---|---|
+| `html` | Collapsible blocks. Self-contained and without JavaScript |
+| `console` | Text with colours, if the output is a terminal and `NO_COLOR` is not set |
+| `text` | Plain text |
+| `json`, `xml`, `yaml` | All the information, including types, methods and constants |
+| `toon` | Only the values, in [TOON](https://github.com/toon-format/spec) 4.4 |
+| `llm` | One line per variable, with class names and visibility |
 
-### Configuration
+`toon` and `llm` omit constants, methods and information about classes; `toon` also omits static properties. In
+`llm`, `+`, `#` and `-` mean public, protected and private. Data that is not available is explained between
+parentheses, e.g. `(uninitialized)`.
 
-`ladybug_set_theme($themeName)`: Set theme (e.g. "classic")
+## Options
 
-`ladybug_set_format($formatName)`: Set format (e.g. "html")
+| Option | Default | |
+|---|---|---|
+| `format` | `null` | See above |
+| `array_max_nesting_level` | `9` | Depth at which the contents of arrays are omitted |
+| `object_max_nesting_level` | `3` | Depth at which the contents of objects are omitted |
+| `expanded` | `false` | Whether HTML blocks are open |
+| `silenced` | `false` | Disables all the dumps |
 
+```php
+$dumper->setOption('object_max_nesting_level', 5);
+```
 
-***
+## Location
 
-Next section: [Installation](https://github.com/raulfraile/ladybug/blob/master/doc/installation.md).
+Dumps show the file and line where they were made. If you call Ladybug from your own function, register it to show
+where that function was called instead:
 
-Previous section: [Examples](https://github.com/raulfraile/ladybug/blob/master/doc/examples.md).
+```php
+function debug(mixed $var): void
+{
+    ladybug_dump($var);
+}
+
+getLadybug()->registerHelper('debug'); // or 'App\Debug::dump'
+```
+
+In HTML, the location is a link if the PHP setting `xdebug.file_link_format` is set, e.g.
+`phpstorm://open?file=%f&line=%l`.
+
+## Objects
+
+Dumping an object does not modify it. Its code is not run either, with the only exception of `__toString()`:
+property hooks are shown as `virtual` or with their raw value, and lazy objects are not initialized.
+
+There is additional information for dates, closures, SPL data structures, DOM documents, GD images and open files.
+Classes of PHP, Symfony, Doctrine, Twig and Guzzle have a link to their documentation or source code.
