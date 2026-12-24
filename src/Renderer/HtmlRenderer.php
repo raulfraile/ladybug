@@ -161,7 +161,9 @@ final readonly class HtmlRenderer implements Renderer
 
     private function object(ObjectNode $node, string $prefix): string
     {
-        $summary = $prefix.'object ('.$this->escape($node->class).')';
+        $number = $node->reference?->number;
+        $summary = $prefix.'object ('.$this->escape($node->class).')'
+            .(null !== $number ? ' '.$this->note('#'.$number) : '');
         if (ObjectState::Expanded !== $node->state) {
             return $this->block($summary.' '.$this->note($node->state->value));
         }

@@ -23,6 +23,7 @@ use Ladybug\Node\NoteNode;
 use Ladybug\Node\ObjectNode;
 use Ladybug\Node\ObjectState;
 use Ladybug\Node\Property;
+use Ladybug\Node\Reference;
 use Ladybug\Node\ResourceNode;
 use Ladybug\Node\ScalarNode;
 use Ladybug\Node\Visibility;
@@ -44,6 +45,11 @@ final class Analyzer
 
     /** @var array<int, true> Ids of the objects being analysed */
     private array $ancestors = [];
+
+    /** @var array<int, array{object, Reference}> By id. Keeping the objects prevents PHP from reusing their ids */
+    private array $references = [];
+
+    private int $repeatedObjects = 0;
 
     /**
      * @param list<Inspector> $customInspectors They have priority over the built-in ones
@@ -202,6 +208,7 @@ final class Analyzer
         $class = new \ReflectionClass($object);
         $id = spl_object_id($object);
         $name = $this->className($class);
+        $reference = $this->reference($object);
 
         $state = match (true) {
             isset($this->ancestors[$id]) => ObjectState::Recursion,
@@ -211,7 +218,7 @@ final class Analyzer
         };
 
         if (ObjectState::Expanded !== $state) {
-            return new ObjectNode($name, $state);
+            return new ObjectNode($name, $state, reference: $reference);
         }
 
         $this->ancestors[$id] = true;
@@ -228,11 +235,27 @@ final class Analyzer
                 $this->methods($class),
                 $this->inspect($object, $level),
                 $this->string($object),
+                $reference,
             );
         } finally {
             restore_error_handler();
             unset($this->ancestors[$id]);
         }
+    }
+
+    private function reference(object $object): Reference
+    {
+        $id = spl_object_id($object);
+        if (!isset($this->references[$id])) {
+            $this->references[$id] = [$object, new Reference()];
+
+            return $this->references[$id][1];
+        }
+
+        $reference = $this->references[$id][1];
+        $reference->number ??= ++$this->repeatedObjects;
+
+        return $reference;
     }
 
     /**

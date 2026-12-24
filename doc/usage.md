@@ -116,6 +116,9 @@ their respective owners, and their licences are in [LICENSE.md](../src/Renderer/
 
 ## Objects
 
+Those that appear several times in the same dump have a number, such as `object(User) #1`, to tell them from others with
+the same values (`html`, `console` and `text`).
+
 Dumping an object does not modify it. Its code is not run either, with the only exception of `__toString()`:
 property hooks are shown as `virtual` or with their raw value, and lazy objects are not initialized.
 

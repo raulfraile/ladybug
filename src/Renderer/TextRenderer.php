@@ -137,7 +137,9 @@ class TextRenderer implements Renderer
 
     private function object(ObjectNode $node, int $depth): string
     {
-        $result = $this->style('type', 'object').'('.$node->class.')';
+        $number = $node->reference?->number;
+        $result = $this->style('type', 'object').'('.$node->class.')'
+            .(null !== $number ? ' '.$this->style('note', '#'.$number) : '');
         if (ObjectState::Expanded !== $node->state) {
             return $result.' '.$this->style('note', '('.$node->state->value.')');
         }

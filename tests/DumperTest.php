@@ -11,6 +11,7 @@ use Ladybug\Location;
 use Ladybug\Node\Node;
 use Ladybug\Tests\Classes\Point;
 use Ladybug\Tests\Classes\PointInspector;
+use Ladybug\Tests\Classes\Suit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -297,5 +298,36 @@ final class DumperTest extends TestCase
         $this->dumper->setOption('max_string_length', 12);
 
         self::assertSame('"mysql://a:**"(6 more characters)', $this->dumper->dump('mysql://a:password@host'));
+    }
+
+    public function testRepeatedObjectsHaveANumber(): void
+    {
+        $this->dumper->setOption('object_max_nesting_level', 1);
+        $point = new Point(1, 2);
+        $other = new Point(1, 2);
+
+        self::assertSame(<<<'TEXT'
+            array(4)
+              [0]: object(Ladybug\Tests\Classes\Point) #1 (max nesting level reached)
+              [1]: object(Ladybug\Tests\Classes\Point) (max nesting level reached)
+              [2]: object(Ladybug\Tests\Classes\Point) #1 (max nesting level reached)
+              [3]: enum(Ladybug\Tests\Classes\Suit::Hearts) = "H"
+            enum(Ladybug\Tests\Classes\Suit::Hearts) = "H"
+
+            TEXT, $this->dumper->dumpAt(null, [$point, $other, $point, Suit::Hearts], Suit::Hearts));
+
+        $recursive = new \stdClass();
+        $recursive->self = $recursive;
+        $this->dumper->setOption('object_max_nesting_level', 3);
+        $result = $this->dumper->dumpAt(null, $recursive, new \stdClass());
+        self::assertStringStartsWith("object(stdClass) #1\n", $result);
+        self::assertStringContainsString("[self]: object(stdClass) #1 (recursion)\n", $result);
+        self::assertStringContainsString("\nobject(stdClass)\n", $result);
+
+        $this->dumper->setFormat('html');
+        self::assertSame(2, substr_count($this->dumper->dump($point, $point, $other), '<span class="lb-note">#1</span>'));
+        self::assertStringNotContainsString('#1<', $this->dumper->dump($point, $other));
+        $this->dumper->setFormat('llm');
+        self::assertStringNotContainsString('#1', $this->dumper->dump($point, $point));
     }
 }
