@@ -38,7 +38,15 @@ final class HtmlRenderer implements Renderer
             $content .= '<div class="lb-dump">'.$this->node($node).'</div>';
         }
 
-        return '<div class="ladybug"><style>'.file_get_contents(__DIR__.'/ladybug.css').'</style>'.$content.$this->backtrace($backtrace).$this->footer($location)."</div>\n";
+        return '<div class="ladybug"><style>'.$this->css().'</style>'.$content.$this->backtrace($backtrace).$this->footer($location)."</div>\n";
+    }
+
+    private function css(): string
+    {
+        // The editor does not depend on the file
+        $url = new Location('', 0)->link();
+
+        return file_get_contents(__DIR__.'/ladybug.css').(null !== $url ? Editor::fromUrl($url)->css() : '');
     }
 
     private function footer(?Location $location): string
@@ -83,12 +91,11 @@ final class HtmlRenderer implements Renderer
         $editor = Editor::fromUrl($url);
 
         return sprintf(
-            '<a class="lb-link" href="%s" title="Open in %s">%s<span class="lb-editor" style="background:%s">%s</span></a>',
+            '<a class="lb-link" href="%s" title="Open in %s">%s%s</a>',
             $this->escape($url),
             $editor->name,
             '' !== $text ? $text.' ' : '',
-            $editor->color,
-            mb_encode_numericentity($editor->abbreviation, [0x80, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8'),
+            $editor->icon(),
         );
     }
 

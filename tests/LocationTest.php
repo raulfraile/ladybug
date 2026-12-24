@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ladybug\Tests;
 
+use Ladybug\Renderer\Editor;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -27,7 +28,11 @@ final class LocationTest extends TestCase
         // Point, Suit and the location. Built-in classes have no file
         self::assertSame(3, substr_count($html, '<a '));
         self::assertSame(3, substr_count($html, ' title="Open in '.$name.'">'));
-        self::assertSame(3, substr_count($html, '>'.$icon.'</span></a>'));
+        self::assertSame(3, substr_count($html, '<span class="lb-editor">'.$icon.'</span></a>'));
+        self::assertSame('' === $icon ? 1 : 0, preg_match_all('~url\(data:image/svg\+xml;base64,([^)]+)\)~', $html, $logos));
+        foreach ($logos[1] as $logo) {
+            self::assertNotFalse(simplexml_load_string((string) base64_decode($logo, true)));
+        }
         $line = new \ReflectionClass(Classes\Point::class)->getStartLine();
         self::assertStringContainsString('Classes/Point.php:'.$line.'"', $html);
         self::assertStringContainsString('/a b.php:12"', $html);
@@ -38,10 +43,21 @@ final class LocationTest extends TestCase
      */
     public static function editors(): iterable
     {
-        yield 'PhpStorm' => ['phpstorm://%f:%l', 'PhpStorm', 'PS'];
-        yield 'VS Code' => ['vscode://file/%f:%l', 'VS Code', 'VS'];
-        yield 'uppercase' => ['ZED://file/%f:%l', 'Zed', 'Ze'];
+        yield 'PhpStorm' => ['phpstorm://%f:%l', 'PhpStorm', ''];
+        yield 'without logo' => ['txmt://%f:%l', 'TextMate', 'TM'];
+        yield 'VS Code' => ['vscode://file/%f:%l', 'VS Code', ''];
+        yield 'uppercase' => ['ZED://file/%f:%l', 'Zed', ''];
         yield 'unknown' => ['http://localhost/%f:%l', 'editor', '&#8599;'];
+    }
+
+    public function testAllLogosExist(): void
+    {
+        $editors = new \ReflectionClassConstant(Editor::class, 'EDITORS')->getValue();
+        self::assertIsArray($editors);
+        foreach (array_keys($editors) as $scheme) {
+            // A missing file would trigger a warning
+            self::assertStringContainsString('background:', Editor::fromUrl($scheme.'://')->css());
+        }
     }
 
     public function testNoLinksWithoutTheSetting(): void

@@ -3,7 +3,7 @@
 ## 2.1.0 (unreleased)
 
 - In HTML, classes and enums have a link to open them in the editor, if `xdebug.file_link_format` is set (#4)
-- Links have the icon of the editor
+- Links have the logo of the editor
 - Added the option `backtrace`, to show the calls that led to the dump (#57)
 
 ## 2.0.1 (unreleased)

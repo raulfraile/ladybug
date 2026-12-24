@@ -91,6 +91,8 @@ The icon depends on what is before `://`. These are recognised: `cursor`, `emacs
 `netbeans`, `nova`, `phpstorm`, `subl`, `sublime`, `txmt`, `vscode`, `vscode-insiders`, `vscodium`, `windsurf` and
 `zed`. The rest have a generic icon.
 
+The logos are from [Simple Icons](https://simpleicons.org) (CC0). They are trademarks of their respective owners.
+
 ## Objects
 
 Dumping an object does not modify it. Its code is not run either, with the only exception of `__toString()`:
