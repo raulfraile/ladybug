@@ -53,6 +53,7 @@ parentheses, e.g. `(uninitialized)`.
 | `hide_secrets` | `true` | [Hides passwords, tokens...](#secrets) |
 | `max_string_length` | `10000` | Characters shown of each string. `0` for no limit |
 | `max_items` | `1000` | Items shown of each array or SPL data structure. `0` for no limit |
+| `summaries` | `true` | [Only the relevant data](#objects) of the classes included in PHP |
 
 ```php
 $dumper->setOption('object_max_nesting_level', 5);
@@ -122,7 +123,19 @@ the same values (`html`, `console` and `text`).
 Dumping an object does not modify it. Its code is not run either, with the only exception of `__toString()`:
 property hooks are shown as `virtual` or with their raw value, and lazy objects are not initialized.
 
-There is additional information for dates, closures, SPL data structures, DOM documents, GD images and open files.
+Of these classes included in PHP, only the relevant data is shown, instead of their properties, constants and methods:
+
+| | |
+|---|---|
+| Dates | The date and time zone, intervals as `1 day 2 hours`, and periods |
+| Exceptions | Message, location, trace without arguments, and the previous exceptions |
+| SPL | The elements of data structures, and the path, size and permissions of files |
+| XML and HTML | The code of documents, nodes and SimpleXML elements |
+| PDO | Driver and version, and the SQL of statements. It does not run queries |
+| Others | Closures, generators, weak references, reflection and GD images |
+
+To show everything, set the option `summaries` to `false`. Classes that extend them always show everything, as they may
+add something relevant, with the summary first if there is one.
 
 ## Custom inspectors
 
@@ -152,8 +165,9 @@ accepts any value, or one of these classes of `Ladybug\Node`:
 | `CollectionNode` | Titled list. Each `Item` has a value, returned by `$analyze()`, and an optional key. If the list is not complete, pass the number of items omitted |
 | `CodeNode` | Titled block of text |
 | `ImageNode` | Image in PNG format |
+| `SummaryNode` | Contains any of the previous ones, and replaces the properties, methods and constants of the object |
 
-The result is shown together with the properties, except in `toon` and `llm`, where it replaces them. Custom inspectors
+The result is shown together with the properties, except in a `SummaryNode`, or in `toon` and `llm`, where it replaces them. Custom inspectors
 have priority over the built-in ones, and are not used for enums nor for objects whose contents are omitted.
 
 These classes, `Dumper`, `Format`, `Location` and the helpers are the public API. The rest are internal and can change

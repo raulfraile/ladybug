@@ -18,9 +18,10 @@ class Dumper
         'hide_secrets' => true,
         'max_string_length' => 10_000,
         'max_items' => 1_000,
+        'summaries' => true,
     ];
 
-    /** @var array{format: Format|null, array_max_nesting_level: int, object_max_nesting_level: int, expanded: bool, silenced: bool, backtrace: bool, hide_secrets: bool, max_string_length: int, max_items: int} */
+    /** @var array{format: Format|null, array_max_nesting_level: int, object_max_nesting_level: int, expanded: bool, silenced: bool, backtrace: bool, hide_secrets: bool, max_string_length: int, max_items: int, summaries: bool} */
     private array $options = self::DEFAULT_OPTIONS;
 
     /** @var list<string> */
@@ -55,6 +56,7 @@ class Dumper
             $this->options['hide_secrets'],
             $this->options['max_string_length'],
             $this->options['max_items'],
+            $this->options['summaries'],
         );
         $nodes = array_map($analyzer->analyze(...), array_values($variables));
 
@@ -140,6 +142,7 @@ class Dumper
             case 'silenced':
             case 'backtrace':
             case 'hide_secrets':
+            case 'summaries':
                 if (!is_bool($value)) {
                     throw $this->invalidValue($name, 'a boolean');
                 }

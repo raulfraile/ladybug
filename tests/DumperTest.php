@@ -270,6 +270,7 @@ final class DumperTest extends TestCase
         self::assertSame('SplQueue[]', $this->dumper->dump(new \SplQueue()));
 
         $this->dumper->setFormat('text');
+        $this->dumper->setOption('summaries', false);
         self::assertStringContainsString('String: "Logi... (', $this->dumper->dump(new \LogicException()));
     }
 
@@ -329,5 +330,45 @@ final class DumperTest extends TestCase
         self::assertStringNotContainsString('#1<', $this->dumper->dump($point, $other));
         $this->dumper->setFormat('llm');
         self::assertStringNotContainsString('#1', $this->dumper->dump($point, $point));
+    }
+
+    public function testSummaries(): void
+    {
+        $this->dumper->setFormat('text');
+        $date = new \DateTimeImmutable('2026-01-02 03:04:05', new \DateTimeZone('UTC'));
+        $summary = "  >> Date\n  [date]: string(32) \"2026-01-02T03:04:05.000000+00:00\"\n  [timezone]: string(3) \"UTC\"\n";
+        self::assertSame("object(DateTimeImmutable)\n".$summary, $this->dumper->dumpAt(null, $date));
+
+        // Classes that extend them may add something relevant
+        $own = new class ('2026-01-02 03:04:05', new \DateTimeZone('UTC')) extends \DateTimeImmutable {
+            public string $note = 'mine';
+        };
+        $dump = $this->dumper->dumpAt(null, $own);
+        self::assertStringContainsString($summary, $dump);
+        self::assertStringContainsString('"mine"', $dump);
+        self::assertStringContainsString('Methods', $dump);
+
+        $this->dumper->setOption('summaries', false);
+        $dump = $this->dumper->dumpAt(null, $date);
+        self::assertStringContainsString($summary, $dump);
+        self::assertStringContainsString('[ATOM]', $dump);
+        self::assertStringContainsString('Methods', $dump);
+    }
+
+    /**
+     * They choose by themselves, with a SummaryNode.
+     */
+    public function testSummariesDoNotAffectCustomInspectors(): void
+    {
+        $this->dumper->addInspector(new class implements Inspector {
+            public function inspect(mixed $value, \Closure $analyze): ?Node
+            {
+                return $value instanceof \DateTimeInterface ? $analyze($value->format('Y')) : null;
+            }
+        });
+        $this->dumper->setFormat('text');
+        $dump = $this->dumper->dumpAt(null, new \DateTimeImmutable('2026-12-24'));
+        self::assertStringContainsString('"2026"', $dump);
+        self::assertStringContainsString('Methods', $dump);
     }
 }

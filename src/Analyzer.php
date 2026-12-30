@@ -7,9 +7,13 @@ namespace Ladybug;
 use Ladybug\Inspector\ClosureInspector;
 use Ladybug\Inspector\DateInspector;
 use Ladybug\Inspector\DomInspector;
+use Ladybug\Inspector\ExceptionInspector;
 use Ladybug\Inspector\FileInspector;
 use Ladybug\Inspector\ImageInspector;
 use Ladybug\Inspector\Inspector;
+use Ladybug\Inspector\PdoInspector;
+use Ladybug\Inspector\ReflectionInspector;
+use Ladybug\Inspector\RuntimeInspector;
 use Ladybug\Inspector\SplInspector;
 use Ladybug\Node\ArrayNode;
 use Ladybug\Node\ClassInfo;
@@ -26,6 +30,7 @@ use Ladybug\Node\Property;
 use Ladybug\Node\Reference;
 use Ladybug\Node\ResourceNode;
 use Ladybug\Node\ScalarNode;
+use Ladybug\Node\SummaryNode;
 use Ladybug\Node\Visibility;
 
 /**
@@ -55,6 +60,7 @@ final class Analyzer
      * @param list<Inspector> $customInspectors They have priority over the built-in ones
      * @param int             $maxStringLength  0 for no limit
      * @param int             $maxItems         Per array. 0 for no limit
+     * @param bool            $summaries        Whether to show only the relevant data of the classes included in PHP
      */
     public function __construct(
         private readonly int $arrayMaxLevel = 9,
@@ -63,15 +69,20 @@ final class Analyzer
         private readonly bool $hideSecrets = false,
         private readonly int $maxStringLength = 0,
         private readonly int $maxItems = 0,
+        private readonly bool $summaries = false,
     ) {
         $this->inspectors = [
             ...$customInspectors,
             new SplInspector($maxItems),
             new DateInspector(),
             new ClosureInspector($hideSecrets),
-            new DomInspector(),
+            new DomInspector($maxItems),
             new ImageInspector(),
             new FileInspector(),
+            new ExceptionInspector($hideSecrets, $maxItems),
+            new PdoInspector(),
+            new RuntimeInspector($maxItems),
+            new ReflectionInspector($hideSecrets),
         ];
     }
 
@@ -199,6 +210,9 @@ final class Analyzer
     {
         $isOpen = is_resource($value);
         $details = $isOpen ? $this->inspect($value, $level) : null;
+        if ($details instanceof SummaryNode) {
+            $details = $details->node;
+        }
 
         return new ResourceNode($isOpen ? get_resource_type($value) : 'closed', $details);
     }
@@ -226,6 +240,11 @@ final class Analyzer
         set_error_handler(static fn(): bool => true);
 
         try {
+            $details = $this->inspect($object, $level);
+            if ($details instanceof SummaryNode) {
+                return new ObjectNode($name, $state, details: $details->node, reference: $reference);
+            }
+
             return new ObjectNode(
                 $name,
                 $state,
@@ -233,7 +252,7 @@ final class Analyzer
                 $this->properties($object, $class, $level),
                 $this->constants($class, $level),
                 $this->methods($class),
-                $this->inspect($object, $level),
+                $details,
                 $this->string($object),
                 $reference,
             );
@@ -266,17 +285,23 @@ final class Analyzer
         $analyze = fn(mixed $nested): Node => $this->analyze($nested, $level + 1);
 
         foreach ($this->inspectors as $inspector) {
+            $isCustom = in_array($inspector, $this->customInspectors, true);
             try {
                 $node = $inspector->inspect($value, $analyze);
             } catch (\Throwable $e) {
                 // Errors in custom inspectors must be visible, but not break the dump. The built-in ones can fail with
                 // e.g. date objects whose constructor was not called
-                $node = in_array($inspector, $this->customInspectors, true)
+                $node = $isCustom
                     ? new NoteNode(sprintf('inspector failed with %s: %s', $e::class, $e->getMessage()))
                     : null;
             }
 
             if (null !== $node) {
+                // Subclasses may add relevant properties
+                if ($this->summaries && !$isCustom && is_object($value) && new \ReflectionClass($value)->isInternal()) {
+                    $node = new SummaryNode($node);
+                }
+
                 return $this->cleanNode($node);
             }
         }
@@ -290,18 +315,26 @@ final class Analyzer
     private function cleanNode(Node $node): Node
     {
         return match (true) {
+            $node instanceof SummaryNode => new SummaryNode($this->cleanNode($node->node)),
             $node instanceof CodeNode => new CodeNode($node->title, $this->cleanAndCut($node->content)),
-            $node instanceof CollectionNode && $this->hideSecrets => new CollectionNode($node->title, array_map(
-                static fn(Item $item): Item => match (true) {
-                    !Secrets::isName((string) $item->key) => $item,
-                    $item->value instanceof ScalarNode && Secrets::isValue($item->value->value),
-                    $item->value instanceof ArrayNode && $item->value->length > 0 => new Item($item->key, new NoteNode(Secrets::HIDDEN)),
-                    default => $item,
-                },
-                $node->items,
-            ), $node->omitted),
+            $node instanceof CollectionNode => new CollectionNode(
+                $node->title,
+                array_map($this->cleanItem(...), $node->items),
+                $node->omitted,
+            ),
             default => $node,
         };
+    }
+
+    private function cleanItem(Item $item): Item
+    {
+        $isSecret = $this->hideSecrets && Secrets::isName((string) $item->key) && match (true) {
+            $item->value instanceof ScalarNode => Secrets::isValue($item->value->value),
+            $item->value instanceof ArrayNode => $item->value->length > 0,
+            default => false,
+        };
+
+        return new Item($item->key, $isSecret ? new NoteNode(Secrets::HIDDEN) : $this->cleanNode($item->value));
     }
 
     private function string(object $object): ?string
@@ -361,7 +394,12 @@ final class Analyzer
     private function properties(object $object, \ReflectionClass $class, int $level): array
     {
         // Raw values, by mangled name: "name", "\0*\0name" (protected) or "\0Class\0name" (private)
-        $values = get_mangled_object_vars($object);
+        try {
+            $values = get_mangled_object_vars($object);
+        } catch (\Error) {
+            // Some classes of PHP, such as SimpleXMLElement, if their constructor was not called
+            $values = [];
+        }
         $properties = [];
         $seen = [];
 
@@ -382,7 +420,7 @@ final class Analyzer
                     default => $name,
                 };
 
-                $secret = $this->isSensitive($reflected);
+                $secret = Secrets::isProperty($reflected);
                 $properties[] = new Property(
                     $name,
                     !$reflected->isStatic() && array_key_exists($mangled, $values)
@@ -413,24 +451,6 @@ final class Analyzer
             <=> [$a->static, $b->visibility->order(), strtolower($b->name)]);
 
         return $properties;
-    }
-
-    /**
-     * Whether the code marks the property as a secret.
-     */
-    private function isSensitive(\ReflectionProperty $property): bool
-    {
-        $class = $property->getDeclaringClass();
-        if (\SensitiveParameterValue::class === $class->getName()) {
-            return true;
-        }
-
-        // PHP does not copy #[\SensitiveParameter] to promoted properties
-        return $property->isPromoted() && array_any(
-            $class->getConstructor()?->getParameters() ?? [],
-            static fn(\ReflectionParameter $parameter): bool => $parameter->getName() === $property->getName()
-                && [] !== $parameter->getAttributes(\SensitiveParameter::class),
-        );
     }
 
     /**
