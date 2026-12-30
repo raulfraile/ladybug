@@ -9,6 +9,7 @@
 - The HTML format has dark colours if the system prefers them
 - The package no longer includes tests, documentation nor examples
 - Fixed: the location was wrong if PHP itself called the helper, e.g. `array_map('ld', $items)`
+- Fixed: `ldd()` and `ldcd()` terminated the script even if Ladybug was silenced (raulfraile/LadybugBundle#67)
 
 ## 2.0.1 (2026-12-24)
 

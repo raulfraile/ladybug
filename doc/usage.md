@@ -48,7 +48,7 @@ parentheses, e.g. `(uninitialized)`.
 | `array_max_nesting_level` | `9` | Depth at which the contents of arrays are omitted |
 | `object_max_nesting_level` | `3` | Depth at which the contents of objects are omitted |
 | `expanded` | `false` | Whether HTML blocks are open |
-| `silenced` | `false` | Disables all the dumps |
+| `silenced` | `false` | Disables all the dumps. `ldd()` and `ldcd()` don't terminate the script |
 | `backtrace` | `false` | Shows the calls that led to the dump, without their arguments (`html`, `console` and `text`) |
 | `hide_secrets` | `true` | [Hides passwords, tokens...](#secrets) |
 | `max_string_length` | `10000` | Characters shown of each string. `0` for no limit |
