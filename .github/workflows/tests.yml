@@ -15,8 +15,8 @@ jobs:
             matrix:
                 php: ['8.4', '8.5', '8.6']
         steps:
-            - uses: actions/checkout@v7
-            - uses: shivammathur/setup-php@v2
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
               with:
                   php-version: ${{ matrix.php }}
                   extensions: dom, fileinfo, gd, mbstring
