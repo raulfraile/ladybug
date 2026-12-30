@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 (unreleased)
+## 2.1.0 (2026-12-30)
 
 - Passwords, tokens, API keys and similar values are hidden. To show them, set the new option `hide_secrets` to `false`
 - Long strings and arrays are cut. The limits are the new options `max_string_length` (10,000 characters) and `max_items`
