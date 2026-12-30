@@ -26,6 +26,7 @@ use Ladybug\Node\Property;
 use Ladybug\Node\Reference;
 use Ladybug\Node\ResourceNode;
 use Ladybug\Node\ScalarNode;
+use Ladybug\Node\SummaryNode;
 use Ladybug\Node\Visibility;
 
 /**
@@ -199,6 +200,9 @@ final class Analyzer
     {
         $isOpen = is_resource($value);
         $details = $isOpen ? $this->inspect($value, $level) : null;
+        if ($details instanceof SummaryNode) {
+            $details = $details->node;
+        }
 
         return new ResourceNode($isOpen ? get_resource_type($value) : 'closed', $details);
     }
@@ -226,6 +230,11 @@ final class Analyzer
         set_error_handler(static fn(): bool => true);
 
         try {
+            $details = $this->inspect($object, $level);
+            if ($details instanceof SummaryNode) {
+                return new ObjectNode($name, $state, details: $details->node, reference: $reference);
+            }
+
             return new ObjectNode(
                 $name,
                 $state,
@@ -233,7 +242,7 @@ final class Analyzer
                 $this->properties($object, $class, $level),
                 $this->constants($class, $level),
                 $this->methods($class),
-                $this->inspect($object, $level),
+                $details,
                 $this->string($object),
                 $reference,
             );
@@ -290,6 +299,7 @@ final class Analyzer
     private function cleanNode(Node $node): Node
     {
         return match (true) {
+            $node instanceof SummaryNode => new SummaryNode($this->cleanNode($node->node)),
             $node instanceof CodeNode => new CodeNode($node->title, $this->cleanAndCut($node->content)),
             $node instanceof CollectionNode && $this->hideSecrets => new CollectionNode($node->title, array_map(
                 static fn(Item $item): Item => match (true) {

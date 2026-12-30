@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace Ladybug\Tests;
 
 use Ladybug\Analyzer;
+use Ladybug\Dumper;
+use Ladybug\Format;
+use Ladybug\Inspector\Inspector;
 use Ladybug\Node\CodeNode;
 use Ladybug\Node\CollectionNode;
 use Ladybug\Node\ImageNode;
+use Ladybug\Node\Item;
 use Ladybug\Node\Node;
 use Ladybug\Node\ObjectNode;
 use Ladybug\Node\ResourceNode;
 use Ladybug\Node\ScalarNode;
+use Ladybug\Node\SummaryNode;
+use Ladybug\Tests\Classes\Point;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
@@ -167,5 +173,30 @@ final class InspectorTest extends TestCase
         }
 
         return $values;
+    }
+
+    public function testSummaryReplacesTheContents(): void
+    {
+        $inspector = new class implements Inspector {
+            public function inspect(mixed $value, \Closure $analyze): ?Node
+            {
+                return $value instanceof Point
+                    ? new SummaryNode(new CollectionNode('Point', [new Item('x', $analyze($value->x)), new Item('token', $analyze('s3cret'))]))
+                    : null;
+            }
+        };
+        $dumper = new Dumper();
+        $dumper->addInspector($inspector);
+
+        foreach (Format::cases() as $format) {
+            $dumper->setFormat($format);
+            $dump = $dumper->dumpAt(null, new Point(15, 98765));
+            self::assertStringContainsString('15', $dump, $format->value);
+            self::assertStringNotContainsString('98765', $dump, $format->value);
+            self::assertStringNotContainsString('s3cret', $dump, $format->value);
+        }
+
+        $dumper->setFormat('text');
+        self::assertSame("object(Ladybug\Tests\Classes\Point)\n  >> Point\n  [x]: int 15\n  [token]: hidden\n", $dumper->dumpAt(null, new Point(15, 98765)));
     }
 }

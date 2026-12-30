@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0 (unreleased)
+
+- Inspectors can return a `SummaryNode`, which replaces the properties, methods and constants of the object
+
 ## 2.1.0 (2026-12-30)
 
 - Passwords, tokens, API keys and similar values are hidden. To show them, set the new option `hide_secrets` to `false`

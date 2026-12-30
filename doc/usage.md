@@ -152,8 +152,9 @@ accepts any value, or one of these classes of `Ladybug\Node`:
 | `CollectionNode` | Titled list. Each `Item` has a value, returned by `$analyze()`, and an optional key. If the list is not complete, pass the number of items omitted |
 | `CodeNode` | Titled block of text |
 | `ImageNode` | Image in PNG format |
+| `SummaryNode` | Contains any of the previous ones, and replaces the properties, methods and constants of the object |
 
-The result is shown together with the properties, except in `toon` and `llm`, where it replaces them. Custom inspectors
+The result is shown together with the properties, except in a `SummaryNode`, or in `toon` and `llm`, where it replaces them. Custom inspectors
 have priority over the built-in ones, and are not used for enums nor for objects whose contents are omitted.
 
 These classes, `Dumper`, `Format`, `Location` and the helpers are the public API. The rest are internal and can change
