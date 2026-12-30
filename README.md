@@ -56,6 +56,7 @@ See the [documentation](doc/usage.md) for all the helpers, formats and options, 
 - **Symfony:** [LadybugBundle](https://github.com/raulfraile/LadybugBundle) adds dumps in Twig and a panel in the profiler
 - **Laravel:** [ladybug-laravel](https://github.com/raulfraile/ladybug-laravel) shows only the relevant data of Eloquent
   models and collections, and adds `@ld` to Blade
+- **Slim, CakePHP, Yii and others:** the helpers work directly. See [how to use them](doc/frameworks.md)
 
 ## Dumping for AI tools
 
