@@ -51,6 +51,12 @@ echo $dumper->dump($var);
 See the [documentation](doc/usage.md) for all the helpers, formats and options, and the
 [examples](examples). If you come from version 1, read the [upgrade guide](UPGRADE-2.0.md).
 
+## Frameworks
+
+- **Symfony:** [LadybugBundle](https://github.com/raulfraile/LadybugBundle) adds dumps in Twig and a panel in the profiler
+- **Laravel:** [ladybug-laravel](https://github.com/raulfraile/ladybug-laravel) shows only the relevant data of Eloquent
+  models and collections, and adds `@ld` to Blade
+
 ## Dumping for AI tools
 
 `toon` contains only the values, in [TOON](https://github.com/toon-format/spec) format. `llm` also keeps class
