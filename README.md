@@ -1,9 +1,17 @@
-# Ladybug
+<p align="center">
+  <img src="doc/images/logo.svg" width="128" height="128" alt="">
+</p>
+
+<h1 align="center">Ladybug</h1>
+
+<div align="center">
 
 [![Latest version](https://img.shields.io/packagist/v/raulfraile/ladybug)](https://packagist.org/packages/raulfraile/ladybug)
 [![Downloads](https://img.shields.io/packagist/dt/raulfraile/ladybug)](https://packagist.org/packages/raulfraile/ladybug/stats)
 [![PHP version](https://img.shields.io/packagist/dependency-v/raulfraile/ladybug/php)](https://packagist.org/packages/raulfraile/ladybug)
 [![Tests](https://github.com/raulfraile/ladybug/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/raulfraile/ladybug/actions/workflows/tests.yml)
+
+</div>
 
 Simple PHP variable dumper: a readable replacement for `var_dump()` and `print_r()`.
 
