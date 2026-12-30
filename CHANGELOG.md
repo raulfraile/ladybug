@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+- Passwords, tokens, API keys and similar values are hidden. To show them, set the new option `hide_secrets` to `false`
+- Long strings and arrays are cut. The limits are the new options `max_string_length` (10,000 characters) and `max_items`
+  (1,000 per array), where `0` means no limit
+- Objects that appear several times in a dump have a number, e.g. `object(User) #1` (`html`, `console` and `text`)
+- The HTML format has dark colours if the system prefers them
+- The package no longer includes tests, documentation nor examples
+- Fixed: the location was wrong if PHP itself called the helper, e.g. `array_map('ld', $items)`
+
 ## 2.0.1 (2026-12-24)
 
 - In HTML, classes and enums have a link to open them in the editor, if `xdebug.file_link_format` is set (#4)

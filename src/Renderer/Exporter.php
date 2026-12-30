@@ -38,11 +38,13 @@ final class Exporter
                 'length' => $node->length,
                 'encoding' => $node->encoding,
                 'constant' => $node->constant,
+                'omitted' => $node->omitted ?: null,
             ]),
             $node instanceof ArrayNode => self::filter([
                 'type' => 'array',
                 'length' => $node->length,
                 'truncated' => $node->truncated,
+                'omitted' => $node->omitted ?: null,
                 'items' => array_map(self::item(...), $node->items),
             ]),
             $node instanceof EnumNode => self::filter([
@@ -60,6 +62,7 @@ final class Exporter
             $node instanceof CollectionNode => self::filter([
                 'type' => 'collection',
                 'title' => $node->title,
+                'omitted' => $node->omitted ?: null,
                 'items' => array_map(self::item(...), $node->items),
             ]),
             $node instanceof CodeNode => ['type' => 'code', 'title' => $node->title, 'value' => $node->content],

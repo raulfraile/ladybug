@@ -1,10 +1,16 @@
 # Ladybug
 
+[![Latest version](https://img.shields.io/packagist/v/raulfraile/ladybug)](https://packagist.org/packages/raulfraile/ladybug)
+[![Downloads](https://img.shields.io/packagist/dt/raulfraile/ladybug)](https://packagist.org/packages/raulfraile/ladybug/stats)
+[![PHP version](https://img.shields.io/packagist/dependency-v/raulfraile/ladybug/php)](https://packagist.org/packages/raulfraile/ladybug)
+[![Tests](https://github.com/raulfraile/ladybug/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/raulfraile/ladybug/actions/workflows/tests.yml)
+
 Simple PHP variable dumper: a readable replacement for `var_dump()` and `print_r()`.
 
 - HTML, console and plain text output, chosen automatically
 - JSON and XML exports
 - Token-efficient exports (TOON and a compact notation) to paste dumps into AI tools
+- Hides passwords, tokens and other secrets, and cuts very long values
 - Custom inspectors for your own classes
 - No dependencies, no configuration
 
