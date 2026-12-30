@@ -125,8 +125,17 @@ final class RendererTest extends TestCase
     {
         $nodes = [new Analyzer()->analyze([1])];
 
-        self::assertStringNotContainsString('<details class="lb-block" open>', new HtmlRenderer()->render($nodes));
-        self::assertStringContainsString('<details class="lb-block" open>', new HtmlRenderer(true)->render($nodes));
+        self::assertStringNotContainsString('<details open>', new HtmlRenderer()->render($nodes));
+        self::assertStringContainsString('<details open>', new HtmlRenderer(true)->render($nodes));
+    }
+
+    public function testHtmlIsCompact(): void
+    {
+        self::assertStringEndsWith(
+            '</style><div class="lb-dump"><details><summary>array(1)</summary><div class="lb-body">'
+                .'<div class="lb-row"><b>id</b> int <span class="lb-int">1</span></div></div></details></div></div>'."\n",
+            $this->render(Format::Html, [['id' => 1]]),
+        );
     }
 
     public function testJson(): void

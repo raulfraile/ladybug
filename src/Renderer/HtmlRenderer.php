@@ -57,7 +57,7 @@ final readonly class HtmlRenderer implements Renderer
             return '';
         }
 
-        $label = '<span class="lb-label lb-private">'.$this->escape((string) $location).'</span>';
+        $label = '<b class="lb-private">'.$this->escape((string) $location).'</b>';
 
         return '<div class="lb-footer">'.$this->link($location, $label).'</div>';
     }
@@ -239,21 +239,21 @@ final readonly class HtmlRenderer implements Renderer
     private function block(string $summary, string $content = '', bool $open = false): string
     {
         if ('' === $content) {
-            return '<div class="lb-block"><div class="lb-head">'.$summary.'</div></div>';
+            return '<div class="lb-row">'.$summary.'</div>';
         }
 
-        return '<details class="lb-block"'.($open || $this->expanded ? ' open' : '').'><summary class="lb-head">'
+        return '<details'.($open || $this->expanded ? ' open' : '').'><summary>'
             .$summary.'</summary><div class="lb-body">'.$content.'</div></details>';
     }
 
     private function key(string $key): string
     {
-        return '<span class="lb-label lb-key">'.$this->escape($key).'</span> ';
+        return '<b>'.$this->escape($key).'</b> ';
     }
 
     private function visibility(Visibility $visibility): string
     {
-        return sprintf('<span class="lb-label lb-%s" title="%1$s">%s</span> ', $visibility->value, $visibility->symbol());
+        return sprintf('<b class="lb-%s" title="%1$s">%s</b> ', $visibility->value, $visibility->symbol());
     }
 
     /**
@@ -264,7 +264,7 @@ final readonly class HtmlRenderer implements Renderer
         $result = '';
         foreach (Visibility::cases() as $visibility) {
             $count = count(array_filter($members, static fn(Property|Method $member): bool => $visibility === $member->visibility));
-            $result .= sprintf('<span class="lb-label lb-%s" title="%1$s">%d</span> ', $visibility->value, $count);
+            $result .= sprintf('<b class="lb-%s" title="%1$s">%d</b> ', $visibility->value, $count);
         }
 
         return '<span class="lb-right">'.$result.'</span>';
@@ -272,7 +272,7 @@ final readonly class HtmlRenderer implements Renderer
 
     private function count(int $count): string
     {
-        return '<span class="lb-right"><span class="lb-label">'.$count.'</span></span>';
+        return '<span class="lb-right"><b class="lb-count">'.$count.'</b></span>';
     }
 
     private function value(string $type, string $value): string
