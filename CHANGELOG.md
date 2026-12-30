@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+- Fixed: `ldd()` and `ldcd()` terminated the script even if Ladybug was silenced (raulfraile/LadybugBundle#67)
+
 ## 2.0.1 (2026-12-24)
 
 - In HTML, classes and enums have a link to open them in the editor, if `xdebug.file_link_format` is set (#4)

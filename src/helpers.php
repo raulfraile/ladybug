@@ -55,10 +55,14 @@ function ladybug_dump(mixed ...$variables): void
 }
 
 /**
- * Dumps one or more variables and terminates the script.
+ * Dumps one or more variables and terminates the script. If Ladybug is silenced, it does nothing.
  */
-function ladybug_dump_die(mixed ...$variables): never
+function ladybug_dump_die(mixed ...$variables): void
 {
+    if (true === getLadybug()->getOption('silenced')) {
+        return;
+    }
+
     ladybug_dump(...$variables);
     exit(1);
 }
@@ -80,10 +84,15 @@ function ladybug_dump_class(mixed ...$variables): void
 }
 
 /**
- * Dumps one or more variables without the contents of objects and terminates the script.
+ * Dumps one or more variables without the contents of objects and terminates the script. If Ladybug is silenced, it does
+ * nothing.
  */
-function ladybug_dump_class_die(mixed ...$variables): never
+function ladybug_dump_class_die(mixed ...$variables): void
 {
+    if (true === getLadybug()->getOption('silenced')) {
+        return;
+    }
+
     ladybug_dump_class(...$variables);
     exit(1);
 }
@@ -98,7 +107,7 @@ if (!function_exists('ld')) {
 
 if (!function_exists('ldd')) {
     /** Shortcut for ladybug_dump_die(). */
-    function ldd(mixed ...$variables): never
+    function ldd(mixed ...$variables): void
     {
         ladybug_dump_die(...$variables);
     }
@@ -114,7 +123,7 @@ if (!function_exists('ldc')) {
 
 if (!function_exists('ldcd')) {
     /** Shortcut for ladybug_dump_class_die(). */
-    function ldcd(mixed ...$variables): never
+    function ldcd(mixed ...$variables): void
     {
         ladybug_dump_class_die(...$variables);
     }
