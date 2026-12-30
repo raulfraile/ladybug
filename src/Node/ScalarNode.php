@@ -14,6 +14,7 @@ final readonly class ScalarNode implements Node
      * @param int|null    $length   Number of characters (strings only)
      * @param string|null $encoding ASCII, UTF-8 or binary (strings only)
      * @param string|null $constant Name of the mathematical constant (floats only)
+     * @param int         $omitted  Number of characters missing in the value (strings only)
      */
     public function __construct(
         public string $type,
@@ -21,6 +22,7 @@ final readonly class ScalarNode implements Node
         public ?int $length = null,
         public ?string $encoding = null,
         public ?string $constant = null,
+        public int $omitted = 0,
     ) {}
 
     /**

@@ -24,5 +24,6 @@ final readonly class ObjectNode implements Node
         public array $methods = [],
         public ?Node $details = null,
         public ?string $string = null,
+        public ?Reference $reference = null,
     ) {}
 }

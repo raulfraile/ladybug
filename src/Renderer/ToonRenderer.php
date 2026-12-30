@@ -17,6 +17,7 @@ use Ladybug\Node\ObjectNode;
 use Ladybug\Node\ObjectState;
 use Ladybug\Node\ResourceNode;
 use Ladybug\Node\ScalarNode;
+use Ladybug\Omission;
 use Ladybug\Toon;
 
 /**
@@ -37,14 +38,16 @@ final class ToonRenderer implements Renderer
     private function value(Node $node): mixed
     {
         return match (true) {
-            $node instanceof ScalarNode => is_string($node->value) ? $this->text($node->value) : $node->value,
+            $node instanceof ScalarNode => is_string($node->value)
+                ? $this->text($node->value).($node->omitted > 0 ? '... ('.Omission::characters($node->omitted).')' : '')
+                : $node->value,
             $node instanceof ArrayNode => $this->array($node),
             $node instanceof EnumNode => $node->value ?? $node->case,
             $node instanceof ObjectNode => $this->object($node),
             $node instanceof ResourceNode => null !== $node->details
                 ? $this->value($node->details)
                 : '(resource '.$node->resourceType.')',
-            $node instanceof CollectionNode => $this->items($node->items),
+            $node instanceof CollectionNode => $this->withOmitted($this->items($node->items), $node->omitted),
             $node instanceof CodeNode => $this->text($node->content),
             $node instanceof ImageNode => sprintf('(image %dx%d)', $node->width, $node->height),
             $node instanceof NoteNode => '('.$node->text.')',
@@ -58,7 +61,19 @@ final class ToonRenderer implements Renderer
             return sprintf('(array with %d items)', $node->length);
         }
 
-        return $node->list ? array_map(fn(Item $item): mixed => $this->value($item->value), $node->items) : $this->items($node->items);
+        $items = $node->list
+            ? array_map(fn(Item $item): mixed => $this->value($item->value), $node->items)
+            : $this->items($node->items);
+
+        return $this->withOmitted($items, $node->omitted);
+    }
+
+    /**
+     * The items are kept apart, as only lists of similar values are encoded as tables.
+     */
+    private function withOmitted(mixed $items, int $omitted): mixed
+    {
+        return $omitted > 0 ? (object) ['items' => $items, 'omitted' => $omitted] : $items;
     }
 
     private function object(ObjectNode $node): mixed
