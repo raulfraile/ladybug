@@ -8,6 +8,8 @@
 - Added support for date intervals and periods, `SplFileInfo`, DOM nodes, SimpleXML, PDO, generators, weak references and
   reflection
 - Inspectors can return a `SummaryNode`, which replaces the properties, methods and constants of the object
+- The HTML of long lists is about 40% smaller, with the same look. If you have your own styles for the classes `lb-block`, `lb-head`,
+  `lb-label` or `lb-key`, which no longer exist, you need to change them
 - Secrets are also hidden inside nested lists of inspectors
 - Fixed: objects of some classes, such as `SimpleXMLElement`, could not be dumped if their constructor was not called
 

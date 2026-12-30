@@ -1,12 +1,12 @@
 div.ladybug{--lb-text:#333;--lb-border:#e5e5e5;--lb-body:#eee;--lb-head:#ddd;--lb-strong:#000;--lb-label:#333;--lb-number:#800;--lb-string:#060;--lb-word:#008;--lb-note:#666;--lb-code:#fff;margin:10px;color:var(--lb-text);font:14px/20px "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:left}
 div.ladybug *{box-sizing:border-box}
 .ladybug .lb-dump{margin-bottom:3px}
-.ladybug .lb-block{margin:0 0 2px;border:1px solid var(--lb-border);border-radius:4px;background:var(--lb-body)}
-.ladybug .lb-head{padding:6px 12px;background:var(--lb-head);color:var(--lb-strong);font-weight:bold;white-space:pre-wrap;overflow-wrap:anywhere}
-.ladybug summary.lb-head{display:list-item;cursor:pointer}
+.ladybug details,.ladybug .lb-row{margin:0 0 2px;border:1px solid var(--lb-border);border-radius:4px;background:var(--lb-body)}
+.ladybug summary,.ladybug .lb-row{padding:6px 12px;background:var(--lb-head);color:var(--lb-strong);font-weight:bold;white-space:pre-wrap;overflow-wrap:anywhere}
+.ladybug summary{display:list-item;cursor:pointer}
 .ladybug .lb-body{padding:9px 12px;border-top:1px solid var(--lb-border);overflow-wrap:anywhere}
-.ladybug .lb-label{display:inline-block;padding:0 5px;border-radius:3px;background:var(--lb-label);color:#fff;font-size:12px;line-height:17px}
-.ladybug .lb-key{background:#3a87ad}
+.ladybug b{display:inline-block;padding:0 5px;border-radius:3px;background:#3a87ad;color:#fff;font-size:12px;font-weight:inherit;line-height:17px}
+.ladybug .lb-count{background:var(--lb-label)}
 .ladybug .lb-public{background:#468847}
 .ladybug .lb-protected{background:#c67605}
 .ladybug .lb-private{background:#b94a48}
