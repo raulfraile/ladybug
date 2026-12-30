@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2.0 (unreleased)
+## 2.2.0 (2026-12-30)
 
 - Only the relevant data of dates, SPL data structures, closures and other classes included in PHP is shown, instead of all
   their constants and methods. To show everything, set the new option `summaries` to `false`
