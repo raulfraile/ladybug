@@ -52,4 +52,22 @@ final class Secrets
             $text,
         );
     }
+
+    /**
+     * Whether a property is marked as sensitive, whatever its name.
+     */
+    public static function isProperty(\ReflectionProperty $property): bool
+    {
+        $class = $property->getDeclaringClass();
+        if (\SensitiveParameterValue::class === $class->getName()) {
+            return true;
+        }
+
+        // PHP does not copy #[\SensitiveParameter] to promoted properties
+        return $property->isPromoted() && array_any(
+            $class->getConstructor()?->getParameters() ?? [],
+            static fn(\ReflectionParameter $parameter): bool => $parameter->getName() === $property->getName()
+                && [] !== $parameter->getAttributes(\SensitiveParameter::class),
+        );
+    }
 }

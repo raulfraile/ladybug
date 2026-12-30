@@ -9,7 +9,7 @@ use Ladybug\Node\Item;
 use Ladybug\Node\Node;
 
 /**
- * Path, size, permissions and dates of open files.
+ * Path, size, permissions and dates of files.
  *
  * @internal
  */
@@ -18,6 +18,11 @@ final class FileInspector implements Inspector
     #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
+        // Subclasses may have other properties
+        if ($value instanceof \SplFileInfo && new \ReflectionClass($value)->isInternal()) {
+            return $this->fileInfo($value, $analyze);
+        }
+
         if (!is_resource($value) || 'stream' !== get_resource_type($value)) {
             return null;
         }
@@ -45,6 +50,35 @@ final class FileInspector implements Inspector
         $data = array_filter($data, static fn(int|string|null $item): bool => null !== $item);
 
         return new CollectionNode(false !== $stat ? 'File' : 'Stream', array_map(
+            static fn(string $key, int|string $item): Item => new Item($key, $analyze($item)),
+            array_keys($data),
+            $data,
+        ));
+    }
+
+    /**
+     * @param \Closure(mixed): Node $analyze
+     */
+    private function fileInfo(\SplFileInfo $file, \Closure $analyze): Node
+    {
+        $path = $file->getPathname();
+        $data = ['path' => $path];
+
+        // Other protocols could connect to a server
+        $stat = '' !== $path && !str_contains($path, '://') && file_exists($path) ? stat($path) : false;
+        if (false !== $stat) {
+            $data += [
+                'type' => is_file($path) ? $this->mimeType($path) ?? 'file' : (string) filetype($path),
+                'permissions' => $this->permissions($stat['mode']),
+                'size' => $this->size($stat['size']),
+                'modified' => date('c', $stat['mtime']),
+            ];
+        }
+        if ($file instanceof \SplFileObject) {
+            $data['line (from 0)'] = $file->key();
+        }
+
+        return new CollectionNode('File', array_map(
             static fn(string $key, int|string $item): Item => new Item($key, $analyze($item)),
             array_keys($data),
             $data,

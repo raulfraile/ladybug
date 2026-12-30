@@ -2,7 +2,14 @@
 
 ## 2.2.0 (unreleased)
 
+- Only the relevant data of dates, SPL data structures, closures and other classes included in PHP is shown, instead of all
+  their constants and methods. To show everything, set the new option `summaries` to `false`
+- Exceptions show their message, location, trace without arguments, and the previous exceptions
+- Added support for date intervals and periods, `SplFileInfo`, DOM nodes, SimpleXML, PDO, generators, weak references and
+  reflection
 - Inspectors can return a `SummaryNode`, which replaces the properties, methods and constants of the object
+- Secrets are also hidden inside nested lists of inspectors
+- Fixed: objects of some classes, such as `SimpleXMLElement`, could not be dumped if their constructor was not called
 
 ## 2.1.0 (2026-12-30)
 

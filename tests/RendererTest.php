@@ -205,6 +205,8 @@ final class RendererTest extends TestCase
             new Example(), new \stdClass(), Suit::Spades, \RoundingMode::HalfEven, new \SplQueue(), new \ArrayObject(['a' => [1]]),
             new \DateTimeImmutable(), new \DateTimeZone('UTC'), static fn(int $x) => $x, new \Exception('error'),
             fopen(__FILE__, 'r'), fopen('php://memory', 'r'), new \DOMDocument(), new \ReflectionClass(self::class),
+            new \RuntimeException('error', 5, new \LogicException('previous')), new \DateInterval('P1D'), new \SplFileInfo(__FILE__),
+            new \DOMElement('a', 'text'), \WeakReference::create($this), new \WeakMap(),
         ];
         if (extension_loaded('gd')) {
             $values[] = imagecreatetruecolor(2, 2);

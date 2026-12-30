@@ -58,7 +58,6 @@ final class SecretsTest extends TestCase
             'mysql://visible:s3cr3t@s3cr3t@db/visible',
             $account,
             (object) ['token' => 's3cr3t'],
-            $exception,
             $exception?->getTrace(),
             $exception?->getTraceAsString(),
             new \ArrayObject(['secret' => 's3cr3t']),
@@ -120,5 +119,44 @@ final class SecretsTest extends TestCase
             "login(string \$password = (hidden), array \$credentials = [], string \$name = 'visible'): string",
             $result,
         );
+    }
+
+    #[DataProvider('formats')]
+    public function testSecretsOfExceptionsAreHidden(Format $format): void
+    {
+        ini_set('zend.exception_ignore_args', '0');
+        $connect = static fn(string $dsn): \Throwable => new class ('Cannot open mysql://user:s3cr3t-message@db', 's3cr3t-token', 's3cr3t-marked', new \LogicException('mysql://user:s3cr3t-previous@db')) extends \RuntimeException {
+            public string $visible = 'shown';
+
+            public function __construct(string $message, protected string $token, #[\SensitiveParameter] private string $other, \Throwable $previous)
+            {
+                parent::__construct($message, 0, new \RuntimeException('middle', 7, $previous));
+            }
+
+            public function other(): string
+            {
+                return $this->other;
+            }
+        };
+        $exception = $connect('s3cr3t-argument');
+
+        $dumper = new Dumper();
+        $dumper->setFormat($format);
+        foreach ([true, false] as $summaries) {
+            $dumper->setOption('summaries', $summaries);
+            $dump = $dumper->dumpAt(null, $exception);
+            self::assertStringNotContainsString('s3cr3t', $dump);
+            self::assertStringContainsString('shown', $dump);
+            self::assertStringContainsString('middle', $dump);
+            self::assertStringContainsString('LogicException', $dump);
+        }
+
+        // Arguments are never in the summary
+        $dumper->setOption('summaries', true);
+        $dumper->setOption('hide_secrets', false);
+        $dump = $dumper->dumpAt(null, new \RuntimeException('x', 0, $exception));
+        self::assertStringNotContainsString('s3cr3t-argument', $dump);
+        self::assertStringContainsString('s3cr3t-marked', $dump);
+        self::assertStringContainsString('s3cr3t-previous', $dump);
     }
 }
