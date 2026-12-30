@@ -2,10 +2,16 @@ name: Tests
 
 on:
     push:
+        branches: [main]
     pull_request:
 
 permissions:
     contents: read
+
+# A new commit in a pull request cancels its previous run
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: true
 
 jobs:
     tests:
@@ -16,6 +22,8 @@ jobs:
                 php: ['8.4', '8.5', '8.6']
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
               with:
                   php-version: ${{ matrix.php }}
